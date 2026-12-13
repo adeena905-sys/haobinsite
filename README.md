@@ -1,4 +1,4 @@
-# Anonymous Fan Chat ♡
+# haobinist anonymous chat ♡
 
 1:1 anonymous chat. No login. Flow: fan passcode → pick side (neulbinist / binneulist / no preference) → matched with someone like you.
 
