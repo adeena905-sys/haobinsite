@@ -1,0 +1,16 @@
+{
+  "name": "anon-fan-chat",
+  "version": "1.0.0",
+  "description": "Anonymous 1:1 fan chat with passcode verification and side matching",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
