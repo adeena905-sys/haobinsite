@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>anon chat ♡</title>
+<style>
+  :root{
+    --bg:#fff5f8; --card:#ffffff; --ink:#3a2330; --muted:#a58594;
+    --pink:#ff6b9d; --pink2:#ffb3cf; --me:#ff6b9d; --them:#f3e3ea;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--ink);display:flex;justify-content:center;align-items:center}
+  .app{width:100%;max-width:480px;height:100dvh;max-height:760px;background:var(--card);
+       display:flex;flex-direction:column;overflow:hidden;position:relative}
+  @media(min-width:520px){.app{border-radius:24px;box-shadow:0 12px 40px rgba(255,107,157,.18);height:92vh}}
+  header{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+         border-bottom:1px solid #fde1ea;gap:8px}
+  header h1{font-size:18px;color:var(--pink)}
+  .hright{display:flex;align-items:center;gap:10px}
+  .online{font-size:12px;color:var(--muted)}
+  select{font:inherit;font-size:12px;padding:5px 8px;border-radius:10px;border:2px solid #fde1ea;background:#fffafc;color:var(--ink)}
+  .screen{display:none;flex:1;flex-direction:column;padding:24px 20px;min-height:0}
+  .screen.active{display:flex}
+  .center{justify-content:center;align-items:center;text-align:center;gap:14px}
+  h2{font-size:22px}
+  p.sub{color:var(--muted);font-size:14px;line-height:1.5}
+  input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:2px solid #fde1ea;
+       font-size:16px;outline:none;background:#fffafc;color:var(--ink);text-align:center}
+  input:focus,textarea:focus{border-color:var(--pink2)}
+  button{font:inherit;cursor:pointer;border:none}
+  button:disabled{opacity:.5;cursor:default}
+  .btn{width:100%;padding:14px;border-radius:14px;background:var(--pink);color:#fff;font-weight:600;font-size:16px}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:#fff;color:var(--pink);border:2px solid var(--pink2)}
+  .err{color:#d6336c;font-size:13px;min-height:18px}
+  .options{width:100%;display:flex;flex-direction:column;gap:10px}
+  .opt{width:100%;padding:16px;border-radius:16px;background:#fffafc;border:2px solid #fde1ea;
+       font-size:16px;font-weight:600;color:var(--ink);text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .opt small{font-weight:400;color:var(--muted);font-size:12px}
+  .opt.sel{border-color:var(--pink);background:#fff0f5}
+  .opt.sel::after{content:"♡";color:var(--pink)}
+  .spinner{width:36px;height:36px;border-radius:50%;border:4px solid #fde1ea;border-top-color:var(--pink);
+           animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* chat */
+  #chat{padding:0}
+  .statusrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;background:#fffafc;font-size:12px;color:var(--muted)}
+  .sw{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+  .sw input{accent-color:var(--pink);width:16px;height:16px}
+  .bar{display:flex;gap:6px;padding:8px 10px}
+  .bar button{flex:1;padding:9px 4px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+  .bar .skip{background:var(--pink);color:#fff}
+  .bar .ghost{background:#fff;color:var(--pink);border:2px solid var(--pink2)}
+  .bar .danger{background:#fff;color:#d6336c;border:2px solid #f6b8cd}
+  #log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+  .msg{max-width:78%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.35;word-wrap:break-word;overflow-wrap:anywhere}
+  .msg.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:5px}
+  .msg.them{align-self:flex-start;background:var(--them);border-bottom-left-radius:5px}
+  .msg .tr{font-size:11px;color:var(--muted);margin-top:4px;padding-top:4px;border-top:1px dashed #e2c6d1}
+  .sys{align-self:center;font-size:12px;color:var(--muted);padding:4px 0;text-align:center}
+  .typing{height:18px;padding:0 16px;font-size:12px;color:var(--muted)}
+  form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #fde1ea}
+  form input{text-align:left;padding:12px 14px;border-radius:22px}
+  form button{width:46px;height:46px;border-radius:50%;background:var(--pink);color:#fff;font-size:18px;flex-shrink:0}
+
+  /* modals */
+  .overlay{position:absolute;inset:0;background:rgba(58,35,48,.5);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+  .overlay.show{display:flex}
+  .sheet{background:#fff;border-radius:22px;padding:20px;width:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+  .sheet h3{font-size:19px}
+  .sheet h4{font-size:14px;margin-top:2px}
+  .rl{list-style:none}
+  .rl li{font-size:14px;line-height:1.45;padding-left:22px;position:relative;margin:6px 0}
+  .rl.do li::before{content:"✓";color:#2f9e6b;position:absolute;left:0;font-weight:700}
+  .rl.dont li::before{content:"✕";color:#d6336c;position:absolute;left:0;font-weight:700}
+  .note{font-size:12px;color:var(--muted);line-height:1.5}
+  .reasons{display:flex;flex-direction:column;gap:8px}
+  .reasons .opt{padding:12px 14px;font-size:14px}
+  textarea{width:100%;min-height:64px;resize:none;padding:10px 12px;border-radius:12px;border:2px solid #fde1ea;font:inherit;font-size:14px;outline:none;background:#fffafc;color:var(--ink)}
+  .row{display:flex;gap:8px}
+  .row .btn{padding:12px;font-size:15px}
+  .toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(58,35,48,.92);color:#fff;font-size:13px;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>anon chat ♡</h1>
+    <div class="hright">
+      <span class="online" id="online"></span>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="zh">中文</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- 1. Fan verification -->
+  <section class="screen center active" id="verify">
+    <h2 data-i18n="verifyTitle"></h2>
+    <p class="sub"><span data-i18n="verifyDesc"></span><br><span data-i18n="verifyDesc2"></span><br><small data-i18n="verifyFormat"></small></p>
+    <input id="code" type="text" placeholder="DDMMYYDDMMYY" inputmode="numeric" autocomplete="off" autocapitalize="off">
+    <div class="err" id="verr"></div>
+    <button class="btn" id="vbtn" data-i18n="verifyBtn"></button>
+  </section>
+
+  <!-- 2. Pick side -->
+  <section class="screen" id="pick">
+    <h2 style="margin-bottom:6px" data-i18n="pickTitle"></h2>
+    <p class="sub" style="margin-bottom:18px" data-i18n="pickDesc"></p>
+    <div class="options">
+      <button class="opt" data-side="neulbinist">neulbinist <small>NeulBin</small></button>
+      <button class="opt" data-side="binneulist">binneulist <small>BinNeul</small></button>
+      <button class="opt" data-side="any"><span data-i18n="anySide"></span> <small data-i18n="anySub"></small></button>
+    </div>
+    <div style="flex:1"></div>
+    <div class="err" id="perr"></div>
+    <button class="btn" id="connect" disabled data-i18n="connect"></button>
+  </section>
+
+  <!-- 3. Waiting -->
+  <section class="screen center" id="wait">
+    <div class="spinner"></div>
+    <h2 data-i18n="waitTitle"></h2>
+    <p class="sub" data-i18n="waitDesc"></p>
+    <button class="btn ghost" id="cancel" data-i18n="cancel"></button>
+  </section>
+
+  <!-- 4. Chat -->
+  <section class="screen" id="chat">
+    <div class="statusrow">
+      <span id="status"></span>
+      <label class="sw"><input type="checkbox" id="autotr"><span data-i18n="autoTranslate"></span></label>
+    </div>
+    <div class="bar">
+      <button class="ghost" id="leave" data-i18n="leave"></button>
+      <button class="ghost" id="rulesBtn" data-i18n="rulesBtn"></button>
+      <button class="danger" id="reportBtn" data-i18n="report"></button>
+      <button class="danger" id="blockBtn" data-i18n="block"></button>
+      <button class="skip" id="skip" data-i18n="skip"></button>
+    </div>
+    <div id="log"></div>
+    <div class="typing" id="typing"></div>
+    <form id="form">
+      <input id="msg" type="text" data-i18n-ph="placeholder" autocomplete="off" maxlength="500">
+      <button type="submit" id="send" aria-label="Send">➤</button>
+    </form>
+  </section>
+
+  <!-- Rules popup -->
+  <div class="overlay" id="rulesModal">
+    <div class="sheet">
+      <h3 data-i18n="rulesTitle"></h3>
+      <p class="note" data-i18n="rulesIntro"></p>
+      <div><h4 data-i18n="doTitle"></h4><ul class="rl do" id="doList"></ul></div>
+      <div><h4 data-i18n="dontTitle"></h4><ul class="rl dont" id="dontList"></ul></div>
+      <p class="note" data-i18n="rulesNote"></p>
+      <button class="btn" id="rulesOk"></button>
+    </div>
+  </div>
+
+  <!-- Report popup -->
+  <div class="overlay" id="reportModal">
+    <div class="sheet">
+      <h3 data-i18n="reportTitle"></h3>
+      <p class="note" data-i18n="reportDesc"></p>
+      <div class="reasons" id="reasons"></div>
+      <textarea id="rnote" maxlength="300" data-i18n-ph="reportNote"></textarea>
+      <div class="row">
+        <button class="btn ghost" id="rcancel" data-i18n="cancel"></button>
+        <button class="btn" id="rsend" disabled data-i18n="reportSend"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm popup -->
+  <div class="overlay" id="confirmModal">
+    <div class="sheet">
+      <h3 data-i18n="blockTitle"></h3>
+      <p class="note" style="font-size:14px" data-i18n="blockDesc"></p>
+      <div class="row">
+        <button class="btn ghost" id="ccancel" data-i18n="cancel"></button>
+        <button class="btn" id="cok" data-i18n="block"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function(){
+  /* ---------------- translations (UI) ---------------- */
+  const I18N = {
+    en: {
+      verifyTitle:"fan verification ♡", verifyDesc:"Only real fans get in.",
+      verifyDesc2:"Type Hao & Hanbin's birthdays to continue.", verifyFormat:"format: DDMMYYDDMMYY",
+      verifyBtn:"Verify", errEnter:"Enter the passcode.", errWrong:"Wrong passcode.",
+      errRate:"Too many tries. Wait a few minutes.", errNetwork:"Network error, try again.",
+      errExpired:"Session expired, verify again.", errBanned:"You're temporarily restricted because of reports.",
+      pickTitle:"Who are you? ♡", pickDesc:"You'll be matched with someone like you.",
+      anySide:"no preference", anySub:"match anyone", connect:"Connect",
+      waitTitle:"Finding someone…", waitDesc:"Hang tight, matching you now ♡", cancel:"Cancel",
+      online:"{n} online", statusConnected:"Connected · be kind", statusDisc:"Disconnected",
+      matchedWith:"You're chatting with {who} ♡", whoNeulbin:"a neulbinist", whoBinneul:"a binneulist", whoAny:"someone",
+      partnerLeft:"Your partner left.", placeholder:"Say something…", typing:"typing…",
+      skip:"Skip", block:"Block", report:"Report", leave:"Leave", rulesBtn:"Rules",
+      autoTranslate:"Auto-translate", translating:"translating…", translateFail:"couldn't translate",
+      rulesTitle:"Chat rules ♡", rulesIntro:"Please read before you connect.",
+      doTitle:"Please do", dontTitle:"Please don't",
+      do1:"Be kind and respectful. Everyone here is a fan like you.",
+      do2:"Keep it fun: talk about Hanbin, Hao and the fandom.",
+      do3:"Keep your personal info private.",
+      do4:"Use Skip, Block or Report if something feels wrong.",
+      dont1:"No harassment, hate, bullying or threats.",
+      dont2:"No sexual or explicit content, and no sexual talk about the members.",
+      dont3:"Don't share or ask for real names, socials, phone numbers, locations or photos.",
+      dont4:"No ship wars, and no bashing members or other fans.",
+      dont5:"No spam, ads or links.",
+      dont6:"Don't pretend to be the members or staff.",
+      rulesNote:"Chats are anonymous and not saved. Repeated reports can get you restricted.",
+      agree:"I agree, connect ♡", close:"Close",
+      reportTitle:"Report this person",
+      reportDesc:"Pick a reason. The last few messages from this chat are sent with your report.",
+      reasonHarassment:"Harassment or hate", reasonSexual:"Sexual or explicit content",
+      reasonPersonal:"Asking for personal info", reasonSpam:"Spam or ads", reasonOther:"Something else",
+      reportNote:"Add details (optional)", reportSend:"Send report",
+      reportThanks:"Report sent. They're blocked too.",
+      blockTitle:"Block this person?", blockDesc:"You won't be matched with them again. We'll find you someone new.",
+      blocked:"Blocked."
+    },
+    ja: {
+      verifyTitle:"ファン認証 ♡", verifyDesc:"本物のファンだけが入れます。",
+      verifyDesc2:"続けるには、ハオとハンビンの誕生日を入力してください。", verifyFormat:"形式：DDMMYYDDMMYY",
+      verifyBtn:"認証する", errEnter:"パスコードを入力してください。", errWrong:"パスコードが違います。",
+      errRate:"試行回数が多すぎます。数分待ってください。", errNetwork:"通信エラーです。もう一度お試しください。",
+      errExpired:"セッションの有効期限が切れました。もう一度認証してください。", errBanned:"通報により一時的に利用が制限されています。",
+      pickTitle:"あなたはどっち？ ♡", pickDesc:"同じタイプの人とマッチングします。",
+      anySide:"どちらでもOK", anySub:"誰とでも", connect:"接続する",
+      waitTitle:"相手を探しています…", waitDesc:"少々お待ちください ♡", cancel:"キャンセル",
+      online:"オンライン {n}人", statusConnected:"接続中 · やさしくね", statusDisc:"切断されました",
+      matchedWith:"{who}とチャット中です ♡", whoNeulbin:"neulbinist の人", whoBinneul:"binneulist の人", whoAny:"誰か",
+      partnerLeft:"相手が退出しました。", placeholder:"メッセージを入力…", typing:"入力中…",
+      skip:"スキップ", block:"ブロック", report:"通報", leave:"退出", rulesBtn:"ルール",
+      autoTranslate:"自動翻訳", translating:"翻訳中…", translateFail:"翻訳できませんでした",
+      rulesTitle:"チャットのルール ♡", rulesIntro:"接続する前にお読みください。",
+      doTitle:"お願いしたいこと", dontTitle:"禁止事項",
+      do1:"思いやりを持って接してください。ここにいるのはみんなあなたと同じファンです。",
+      do2:"ハンビンやハオ、ファン活の話を楽しんでください。",
+      do3:"個人情報は守ってください。",
+      do4:"嫌な思いをしたら、スキップ・ブロック・通報を使ってください。",
+      dont1:"嫌がらせ、ヘイト、いじめ、脅迫は禁止です。",
+      dont2:"性的・露骨な内容、メンバーへの性的な話題は禁止です。",
+      dont3:"本名、SNS、電話番号、居場所、写真の共有・要求は禁止です。",
+      dont4:"カップリング論争や、メンバー・他のファンへの中傷は禁止です。",
+      dont5:"スパム、広告、リンクの投稿は禁止です。",
+      dont6:"メンバーやスタッフのなりすましは禁止です。",
+      rulesNote:"チャットは匿名で、保存されません。通報が重なると利用制限される場合があります。",
+      agree:"同意して接続 ♡", close:"閉じる",
+      reportTitle:"この相手を通報",
+      reportDesc:"理由を選んでください。通報には、このチャットの直近のメッセージが添付されます。",
+      reasonHarassment:"嫌がらせ・ヘイト", reasonSexual:"性的・露骨な内容",
+      reasonPersonal:"個人情報の要求", reasonSpam:"スパム・広告", reasonOther:"その他",
+      reportNote:"詳細（任意）", reportSend:"通報する",
+      reportThanks:"通報しました。相手はブロックされました。",
+      blockTitle:"この相手をブロックしますか？", blockDesc:"今後この相手とはマッチングしません。新しい相手を探します。",
+      blocked:"ブロックしました。"
+    },
+    zh: {
+      verifyTitle:"粉丝验证 ♡", verifyDesc:"只有真正的粉丝才能进入。",
+      verifyDesc2:"请输入 Hao 和 Hanbin 的生日以继续。", verifyFormat:"格式：DDMMYYDDMMYY",
+      verifyBtn:"验证", errEnter:"请输入口令。", errWrong:"口令不正确。",
+      errRate:"尝试次数过多，请稍等几分钟。", errNetwork:"网络错误，请重试。",
+      errExpired:"会话已过期，请重新验证。", errBanned:"因被举报，你已被暂时限制使用。",
+      pickTitle:"你是哪一派？ ♡", pickDesc:"将为你匹配同类型的人。",
+      anySide:"都可以", anySub:"匹配任何人", connect:"连接",
+      waitTitle:"正在寻找聊天对象…", waitDesc:"请稍等，正在为你匹配 ♡", cancel:"取消",
+      online:"{n} 人在线", statusConnected:"已连接 · 请友善相处", statusDisc:"已断开",
+      matchedWith:"你正在和{who}聊天 ♡", whoNeulbin:"一位 neulbinist", whoBinneul:"一位 binneulist", whoAny:"某人",
+      partnerLeft:"对方已离开。", placeholder:"说点什么…", typing:"对方正在输入…",
+      skip:"跳过", block:"屏蔽", report:"举报", leave:"离开", rulesBtn:"规则",
+      autoTranslate:"自动翻译", translating:"翻译中…", translateFail:"无法翻译",
+      rulesTitle:"聊天规则 ♡", rulesIntro:"连接前请先阅读。",
+      doTitle:"请这样做", dontTitle:"请不要",
+      do1:"友善、尊重对方，这里的每个人都是和你一样的粉丝。",
+      do2:"开心聊天：聊聊 Hanbin、Hao 和粉丝圈。",
+      do3:"请保护好个人信息。",
+      do4:"觉得不对劲时，请使用跳过、屏蔽或举报。",
+      dont1:"禁止骚扰、仇恨言论、霸凌或威胁。",
+      dont2:"禁止色情或露骨内容，也不得对成员进行性方面的讨论。",
+      dont3:"不要分享或索取真实姓名、社交账号、电话、位置或照片。",
+      dont4:"禁止站队争吵，或攻击成员及其他粉丝。",
+      dont5:"禁止刷屏、广告或链接。",
+      dont6:"不得冒充成员或工作人员。",
+      rulesNote:"聊天是匿名的，不会被保存。多次被举报可能会被限制使用。",
+      agree:"同意并连接 ♡", close:"关闭",
+      reportTitle:"举报此人",
+      reportDesc:"请选择原因。举报时会附上本次聊天最近的几条消息。",
+      reasonHarassment:"骚扰或仇恨", reasonSexual:"色情或露骨内容",
+      reasonPersonal:"索取个人信息", reasonSpam:"垃圾信息或广告", reasonOther:"其他",
+      reportNote:"补充说明（可选）", reportSend:"提交举报",
+      reportThanks:"举报已提交，对方也已被屏蔽。",
+      blockTitle:"屏蔽此人？", blockDesc:"以后不会再匹配到此人。随后将为你寻找新的聊天对象。",
+      blocked:"已屏蔽。"
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const screens = ["verify","pick","wait","chat"];
+  const show = (id) => screens.forEach(s => $(s).classList.toggle("active", s === id));
+
+  function lsGet(k){ try{return localStorage.getItem(k)}catch(e){return null} }
+  function lsSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
+  function safeGet(k){ try{return sessionStorage.getItem(k)}catch(e){return null} }
+  function safeSet(k,v){ try{sessionStorage.setItem(k,v)}catch(e){} }
+  function safeDel(k){ try{sessionStorage.removeItem(k)}catch(e){} }
+
+  let lang = (function(){
+    const s = lsGet("lang");
+    if (s && I18N[s]) return s;
+    const n = (navigator.language || "en").toLowerCase();
+    return n.indexOf("ja") === 0 ? "ja" : n.indexOf("zh") === 0 ? "zh" : "en";
+  })();
+  const t = (k, vars) => {
+    let s = (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+    if (vars) for (const v in vars) s = s.replace("{" + v + "}", vars[v]);
+    return s;
+  };
+
+  let socket = null, side = null, inChat = false, hasPartner = false, typingTimer = null;
+  let statusKey = null, onlineCount = null, rulesMode = "agree", rulesCb = null;
+  let lastReceived = [];
+
+  /* ---------------- language ---------------- */
+  function renderRules(){
+    const fill = (id, keys) => {
+      const ul = $(id); ul.innerHTML = "";
+      keys.forEach(k => { const li = document.createElement("li"); li.textContent = t(k); ul.appendChild(li); });
+    };
+    fill("doList", ["do1","do2","do3","do4"]);
+    fill("dontList", ["dont1","dont2","dont3","dont4","dont5","dont6"]);
+    $("rulesOk").textContent = rulesMode === "agree" ? t("agree") : t("close");
+  }
+  function applyLang(){
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
+    $("lang").value = lang;
+    if (onlineCount !== null) $("online").textContent = t("online", {n: onlineCount});
+    if (statusKey) $("status").textContent = t(statusKey);
+    renderRules(); renderReasons();
+  }
+  $("lang").onchange = () => { lang = $("lang").value; lsSet("lang", lang); applyLang(); };
+
+  function setStatus(key){ statusKey = key; $("status").textContent = t(key); }
+  let toastTimer = null;
+  function toast(msg){
+    const el = $("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  function setInChat(v){
+    inChat = v; $("msg").disabled = !v; $("send").disabled = !v;
+  }
+
+  /* ---------------- verification ---------------- */
+  async function verify(){
+    $("verr").textContent = "";
+    const code = $("code").value.trim();
+    if(!code){ $("verr").textContent = t("errEnter"); return; }
+    $("vbtn").disabled = true;
+    try{
+      const r = await fetch("/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
+      const j = await r.json();
+      if(j.ok){ safeSet("token", j.token); startSocket(j.token); show("pick"); }
+      else {
+        const map = {wrong:"errWrong", rate:"errRate", banned:"errBanned"};
+        $("verr").textContent = t(map[j.code] || "errWrong");
+      }
+    }catch(e){ $("verr").textContent = t("errNetwork"); }
+    $("vbtn").disabled = false;
+  }
+  $("vbtn").onclick = verify;
+  $("code").addEventListener("keydown", e => { if(e.key==="Enter") verify(); });
+
+  /* ---------------- socket ---------------- */
+  function backToVerify(errKey){
+    safeDel("token"); show("verify"); $("verr").textContent = t(errKey);
+  }
+  function startSocket(token){
+    if(socket) socket.disconnect();
+    socket = io({auth:{token}});
+    socket.on("connect_error", (err) => {
+      backToVerify(err && err.message === "banned" ? "errBanned" : "errExpired");
+    });
+    socket.on("banned", () => backToVerify("errBanned"));
+    socket.on("online", n => { onlineCount = n; $("online").textContent = t("online", {n}); });
+    socket.on("waiting", () => show("wait"));
+    socket.on("matched", ({partnerSide}) => {
+      hasPartner = true; setInChat(true); lastReceived = [];
+      $("log").innerHTML = ""; $("typing").textContent = "";
+      const who = t(partnerSide === "neulbinist" ? "whoNeulbin" : partnerSide === "binneulist" ? "whoBinneul" : "whoAny");
+      sys(t("matchedWith", {who}));
+      setStatus("statusConnected");
+      show("chat"); $("msg").focus();
+    });
+    socket.on("message", text => { receive(text); $("typing").textContent = ""; });
+    socket.on("typing", on => $("typing").textContent = on ? t("typing") : "");
+    socket.on("partner_left", () => {
+      setInChat(false);
+      sys(t("partnerLeft"));
+      setStatus("statusDisc");
+      $("typing").textContent = "";
+    });
+  }
+
+  /* ---------------- pick side + rules popup ---------------- */
+  document.querySelectorAll(".opt[data-side]").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".opt[data-side]").forEach(x => x.classList.remove("sel"));
+    b.classList.add("sel"); side = b.dataset.side; $("connect").disabled = false;
+  });
+
+  function openRules(mode, cb){
+    rulesMode = mode; rulesCb = cb || null; renderRules();
+    $("rulesModal").classList.add("show");
+    $("rulesModal").querySelector(".sheet").scrollTop = 0;
+  }
+  function closeRules(){ $("rulesModal").classList.remove("show"); }
+  $("rulesOk").onclick = () => {
+    closeRules();
+    if (rulesMode === "agree" && rulesCb) rulesCb();
+  };
+  $("rulesBtn").onclick = () => openRules("view");
+
+  function doConnect(){ if(side && socket) socket.emit("find", side); }
+  $("connect").onclick = () => {
+    if (safeGet("rulesOk") === "1") return doConnect();
+    openRules("agree", () => { safeSet("rulesOk", "1"); doConnect(); });
+  };
+  $("cancel").onclick = () => { socket.emit("leave"); show("pick"); };
+
+  /* ---------------- chat + auto-translate ---------------- */
+  const scrollDown = () => { $("log").scrollTop = $("log").scrollHeight; };
+  function add(text, who){
+    const d = document.createElement("div");
+    d.className = "msg " + who;
+    const main = document.createElement("div");
+    main.textContent = text;
+    d.appendChild(main);
+    $("log").appendChild(d); scrollDown();
+    return d;
+  }
+  function sys(text){
+    const d = document.createElement("div");
+    d.className = "sys"; d.textContent = text;
+    $("log").appendChild(d); scrollDown();
+  }
+
+  // Which language is this text written in? (only the ones we support)
+  function detectLang(s){
+    if (/[぀-ヿㇰ-ㇿ]/.test(s)) return "ja";
+    if (/[가-힯㄰-㆏]/.test(s)) return "ko";
+    if (/[一-鿿]/.test(s)) return "zh";
+    if (/[A-Za-z]{2,}/.test(s)) return "en";
+    return null;
+  }
+
+  function receive(text){
+    lastReceived.push(text); if (lastReceived.length > 10) lastReceived.shift();
+    const bubble = add(text, "them");
+    if (!$("autotr").checked) return;
+    translateBubble(text, bubble);
+  }
+  async function translateBubble(text, bubble){
+    const from = detectLang(text), to = lang;
+    if (!from || from === to) return;
+    const note = document.createElement("div");
+    note.className = "tr"; note.textContent = t("translating");
+    bubble.appendChild(note); scrollDown();
+    try{
+      const r = await fetch("/translate",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({token:safeGet("token"), text, from, to})});
+      const j = await r.json();
+      if(!j.ok || !j.text) throw new Error("fail");
+      bubble.firstChild.textContent = j.text;
+      note.textContent = "↩ " + text;
+    }catch(e){
+      note.textContent = t("translateFail");
+    }
+    scrollDown();
+  }
+  $("autotr").checked = lsGet("autotr") !== "0";
+  $("autotr").onchange = () => lsSet("autotr", $("autotr").checked ? "1" : "0");
+
+  $("form").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("msg").value.trim();
+    if(!v || !inChat) return;
+    socket.emit("message", v); add(v,"me"); $("msg").value = "";
+    socket.emit("typing", false);
+  });
+  $("msg").addEventListener("input", () => {
+    if(!inChat) return;
+    socket.emit("typing", true);
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => socket.emit("typing", false), 1500);
+  });
+
+  /* ---------------- skip / leave / block / report ---------------- */
+  $("skip").onclick = () => { setInChat(false); socket.emit("find", side); };
+  $("leave").onclick = () => { setInChat(false); hasPartner = false; socket.emit("leave"); show("pick"); };
+
+  $("blockBtn").onclick = () => {
+    if (!hasPartner) return;
+    $("confirmModal").classList.add("show");
+  };
+  $("ccancel").onclick = () => $("confirmModal").classList.remove("show");
+  $("cok").onclick = () => {
+    $("confirmModal").classList.remove("show");
+    socket.emit("block");
+    hasPartner = false; setInChat(false);
+    toast(t("blocked"));
+    socket.emit("find", side);
+  };
+
+  let reason = null;
+  const REASONS = [["harassment","reasonHarassment"],["sexual","reasonSexual"],["personal","reasonPersonal"],["spam","reasonSpam"],["other","reasonOther"]];
+  function renderReasons(){
+    const box = $("reasons"); box.innerHTML = "";
+    REASONS.forEach(([id,key]) => {
+      const b = document.createElement("button");
+      b.className = "opt" + (reason === id ? " sel" : "");
+      b.type = "button"; b.textContent = t(key);
+      b.onclick = () => { reason = id; $("rsend").disabled = false; renderReasons(); };
+      box.appendChild(b);
+    });
+  }
+  $("reportBtn").onclick = () => {
+    if (!hasPartner) return;
+    reason = null; $("rnote").value = ""; $("rsend").disabled = true; renderReasons();
+    $("reportModal").classList.add("show");
+  };
+  $("rcancel").onclick = () => $("reportModal").classList.remove("show");
+  $("rsend").onclick = () => {
+    if (!reason) return;
+    socket.emit("report", {reason, note: $("rnote").value.trim(), evidence: lastReceived.slice(-10)});
+    $("reportModal").classList.remove("show");
+    hasPartner = false; setInChat(false);
+    toast(t("reportThanks"));
+    socket.emit("find", side);
+  };
+
+  /* ---------------- start ---------------- */
+  setInChat(false);
+  applyLang();
+  const saved = safeGet("token");
+  if(saved){ startSocket(saved); show("pick"); }
+})();
+</script>
+</body>
+</html>
