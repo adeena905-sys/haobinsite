@@ -109,7 +109,7 @@
   @keyframes glow{0%,100%{filter:none}50%{filter:brightness(1.04) saturate(1.1)}}
   .ni{font-size:28px;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;flex-shrink:0}
   .nt{display:flex;flex-direction:column;flex:1;min-width:0}
-  .nt b{font-family:var(--px);font-size:20px}
+  .nt b{font-family:var(--body);font-weight:700;font-size:21px;letter-spacing:.2px}
   .nt small{font-size:12px;font-weight:600;color:var(--muted)}
   .vbadge{font-size:11px;font-weight:700;background:#fff;color:var(--pink-d);padding:4px 10px;border-radius:999px;white-space:nowrap}
   .vbadge[hidden]{display:none}
@@ -136,7 +136,7 @@
   /* shared inputs / buttons */
   input[type=text]{width:100%;padding:14px 18px;border-radius:999px;border:3px solid var(--line);font:inherit;font-weight:600;font-size:16px;outline:none;background:#fffafd;color:var(--ink);text-align:center;transition:border-color .15s,box-shadow .15s}
   input[type=text]:focus{border-color:var(--blue-m);box-shadow:0 0 0 4px rgba(125,188,255,.25)}
-  .btn{width:100%;padding:14px 20px;border-radius:999px;background:linear-gradient(135deg,var(--pink-m),var(--pink-d));color:#fff;font-family:var(--px);font-weight:700;font-size:18px;
+  .btn{width:100%;padding:14px 20px;border-radius:999px;background:linear-gradient(135deg,var(--pink-m),var(--pink-d));color:#fff;font-family:var(--body);font-weight:700;font-size:18px;letter-spacing:.3px;
     box-shadow:0 5px 0 #d9548a;transition:transform .15s,box-shadow .15s}
   .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 #d9548a}
   .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #d9548a}
@@ -155,11 +155,16 @@
   .pick-title .c1{color:var(--pink-m)} .pick-title .c2{color:var(--blue-m)} .pick-title .c3{color:var(--ink);opacity:.75}
   .options{display:flex;flex-direction:column;gap:12px;margin:4px 0 6px}
   .opt{display:flex;align-items:center;gap:14px;width:100%;padding:16px 20px;border-radius:999px;background:#fffafd;border:3px solid var(--line);
-    font-family:var(--px);font-weight:700;font-size:20px;text-align:left;transition:transform .15s,border-color .15s,background .15s}
+    font-family:var(--body);font-weight:700;font-size:20px;text-align:left;transition:transform .15s,border-color .15s,background .15s}
   .opt:hover{transform:translateY(-2px);border-color:var(--pink)}
   .opt .oi{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--pink-l);color:var(--pink-d);font-size:20px;flex-shrink:0}
   .opt[data-side="binneulist"] .oi{background:var(--blue-l);color:var(--blue-d)}
   .opt[data-side="any"] .oi{background:#f1e9ff;color:#9a7bd6}
+  .opt .oi{width:46px;height:46px;background:#fff!important;border:3px solid var(--line)}
+  .opt[data-side="neulbinist"] .oi{border-color:var(--pink)}
+  .opt[data-side="binneulist"] .oi{border-color:var(--blue)}
+  .opt[data-side="any"] .oi{border-color:#d9c6ff}
+  .opt .oi svg{width:28px;height:auto;display:block}
   .opt.sel{border-color:var(--pink-d);background:var(--pink-l);box-shadow:0 0 0 4px rgba(255,143,184,.25)}
   .opt.sel::after{content:"♡";margin-left:auto;color:var(--pink-d)}
   .reasons .opt{font-family:var(--body);font-size:15px;padding:12px 18px;border-radius:999px}
@@ -313,9 +318,9 @@
       <h2 class="px pick-title"><span class="c1">neulbin</span> <span class="c2">binneul</span> <span class="c3">no preference</span></h2>
       <p class="sub" style="text-align:center" data-i18n="pickDesc"></p>
       <div class="options">
-        <button class="opt" data-side="neulbinist"><span class="oi" aria-hidden="true">✿</span><span>neulbin</span></button>
-        <button class="opt" data-side="binneulist"><span class="oi" aria-hidden="true">❀</span><span>binneul</span></button>
-        <button class="opt" data-side="any"><span class="oi" aria-hidden="true">✦</span><span>no preference</span></button>
+        <button class="opt" data-side="neulbinist"><span class="oi" data-pixheart="pink" aria-hidden="true"></span><span>neulbin</span></button>
+        <button class="opt" data-side="binneulist"><span class="oi" data-pixheart="blue" aria-hidden="true"></span><span>binneul</span></button>
+        <button class="opt" data-side="any"><span class="oi" data-pixheart="lav" aria-hidden="true"></span><span>no preference</span></button>
       </div>
       <button class="btn" id="connect" disabled data-i18n="connect"></button>
     </section>
@@ -579,7 +584,7 @@
       '<rect x="1" y="1" width="1" height="1" fill="#fff" opacity=".85"/><rect x="2" y="1" width="1" height="1" fill="#fff" opacity=".5"/></svg>';
   }
   document.querySelectorAll("[data-pixheart]").forEach(el => {
-    el.innerHTML = pixHeart(el.dataset.pixheart === "blue" ? "#a9d5ff" : "#ffb3d1");
+    el.innerHTML = pixHeart({blue:"#a9d5ff", pink:"#ffb3d1", lav:"#d9c6ff"}[el.dataset.pixheart] || "#ffb3d1");
   });
 
   /* stylised pixel icons (same look as the hearts) */
