@@ -20,7 +20,7 @@
   html{-webkit-text-size-adjust:100%}
   body{
     min-height:100vh;font-family:var(--body);color:var(--ink);line-height:1.45;
-    background-color:#ff9ac8;
+    background-color:#ffb4d6;
     background-image:radial-gradient(circle,rgba(255,255,255,.4) 0 2.4px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.4) 0 2.4px,transparent 3px);
     background-size:24px 24px;background-position:0 0,12px 12px;
   }
@@ -198,7 +198,7 @@
   .sw input{accent-color:var(--pink-d);width:16px;height:16px}
   #log{height:min(50dvh,440px);min-height:250px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px}
   .msg{max-width:80%;padding:10px 15px;border-radius:22px;font-size:15px;font-weight:600;line-height:1.4;word-wrap:break-word;overflow-wrap:anywhere}
-  .msg.me{align-self:flex-end;background:linear-gradient(135deg,#ffa9cc,#ff8fb8);color:#fff;border-bottom-right-radius:6px}
+  .msg.me{align-self:flex-end;background:var(--pink-l);border:2px solid var(--pink);color:var(--ink);border-bottom-right-radius:6px}
   .msg.them{align-self:flex-start;background:var(--blue-l);border:2px solid var(--blue);border-bottom-left-radius:6px}
   .msg .tr{font-size:11px;font-weight:600;color:var(--muted);margin-top:5px;padding-top:5px;border-top:2px dotted #c9def5}
   .sys{align-self:center;font-size:12px;font-weight:700;color:var(--muted);background:#fff7fb;padding:5px 12px;border-radius:999px;text-align:center}
@@ -257,7 +257,7 @@
         <div class="pixhearts" aria-hidden="true"><span class="ph1" data-pixheart="blue"></span><span class="ph2" data-pixheart="pink"></span></div>
         <div class="title" aria-hidden="true"><span class="t-hao">hao</span><span class="t-heart">♡</span><span class="t-bin">bin</span><span class="t-ist">ist</span></div>
         <div class="title2" aria-hidden="true">anonymous chat</div>
-        <p class="tagline">talk anonymously, connect with zerocola</p>
+        <p class="tagline">connect with zerocola anonymously</p>
       </div>
 
       <nav class="nav">
@@ -365,7 +365,7 @@
       </div>
       <div class="actions">
         <button class="pill" id="leave"><span aria-hidden="true">‹</span><span data-i18n="leave"></span></button>
-        <button class="pill" id="rulesBtn"><span aria-hidden="true">✿</span><span data-i18n="rulesBtn"></span></button>
+        <button class="pill" id="rulesBtn"><span data-i18n="rulesBtn"></span></button>
         <button class="pill rose" id="reportBtn"><span aria-hidden="true">⚑</span><span data-i18n="report"></span></button>
         <button class="pill rose" id="blockBtn"><span aria-hidden="true">✖</span><span data-i18n="block"></span></button>
         <button class="pill main" id="skip"><span aria-hidden="true">»</span><span data-i18n="skip"></span></button>
@@ -431,7 +431,7 @@
       noMatchTitle:"No one matches your preference right now... ♡", noMatchDesc:"You'll find your person soon! Try again later. ♡",
       tryAgain:"Try again", changePref:"Change preference",
       online:"{n} online", statusConnected:"Connected · be kind", statusDisc:"Disconnected",
-      matchedWith:"You're chatting with {who} ♡", whoNeulbin:"a neulbin", whoBinneul:"a binneul", whoAny:"someone (no preference)",
+      matchedWith:"You're chatting with {who} ♡", whoNeulbin:"a neulbinist", whoBinneul:"a binneulist", whoAny:'"no preference"',
       partnerLeft:"Your partner left.", placeholder:"Say something…", typing:"typing…",
       skip:"Skip", block:"Block", report:"Report", leave:"Leave", rulesBtn:"Rules",
       autoTranslate:"Auto-translate", translating:"translating…", translateFail:"couldn't translate",
@@ -462,7 +462,7 @@
       noMatchTitle:"今はあなたの好みに合う人がいません… ♡", noMatchDesc:"きっとすぐ出会えるよ！あとでもう一度試してね ♡",
       tryAgain:"もう一度探す", changePref:"好みを変える",
       online:"オンライン {n}人", statusConnected:"接続中 · やさしくね", statusDisc:"切断されました",
-      matchedWith:"{who}とチャット中です ♡", whoNeulbin:"neulbin の人", whoBinneul:"binneul の人", whoAny:"誰か（no preference）",
+      matchedWith:"{who}とチャット中です ♡", whoNeulbin:"neulbinist の人", whoBinneul:"binneulist の人", whoAny:'"no preference"',
       partnerLeft:"相手が退出しました。", placeholder:"メッセージを入力…", typing:"入力中…",
       skip:"スキップ", block:"ブロック", report:"通報", leave:"退出", rulesBtn:"ルール",
       autoTranslate:"自動翻訳", translating:"翻訳中…", translateFail:"翻訳できませんでした",
@@ -493,7 +493,7 @@
       noMatchTitle:"现在没有人与你的偏好匹配… ♡", noMatchDesc:"你很快就会遇到那个人的！稍后再试试吧 ♡",
       tryAgain:"再试一次", changePref:"更换偏好",
       online:"{n} 人在线", statusConnected:"已连接 · 请友善相处", statusDisc:"已断开",
-      matchedWith:"你正在和{who}聊天 ♡", whoNeulbin:"一位 neulbin", whoBinneul:"一位 binneul", whoAny:"某人（no preference）",
+      matchedWith:"你正在和{who}聊天 ♡", whoNeulbin:"一位 neulbinist", whoBinneul:"一位 binneulist", whoAny:'"no preference"',
       partnerLeft:"对方已离开。", placeholder:"说点什么…", typing:"对方正在输入…",
       skip:"跳过", block:"屏蔽", report:"举报", leave:"离开", rulesBtn:"规则",
       autoTranslate:"自动翻译", translating:"翻译中…", translateFail:"无法翻译",
@@ -524,7 +524,7 @@
       noMatchTitle:"지금은 취향이 맞는 사람이 없어요... ♡", noMatchDesc:"곧 만나게 될 거예요! 나중에 다시 시도해 보세요 ♡",
       tryAgain:"다시 시도", changePref:"취향 바꾸기",
       online:"{n}명 접속 중", statusConnected:"연결됨 · 친절하게 대해 주세요", statusDisc:"연결이 끊어졌어요",
-      matchedWith:"{who}와(과) 채팅 중이에요 ♡", whoNeulbin:"neulbin인 사람", whoBinneul:"binneul인 사람", whoAny:"누군가 (no preference)",
+      matchedWith:"{who}와(과) 채팅 중이에요 ♡", whoNeulbin:"neulbinist인 사람", whoBinneul:"binneulist인 사람", whoAny:'"no preference"',
       partnerLeft:"상대방이 나갔어요.", placeholder:"메시지를 입력하세요…", typing:"입력 중…",
       skip:"넘기기", block:"차단", report:"신고", leave:"나가기", rulesBtn:"규칙",
       autoTranslate:"자동 번역", translating:"번역 중…", translateFail:"번역할 수 없어요",
