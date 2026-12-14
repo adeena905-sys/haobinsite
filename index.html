@@ -3,196 +3,410 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>anon chat ♡</title>
+<title>haobinist anonymous chat ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+KR:wght@500;700&family=Pixelify+Sans:wght@500;700&family=Quicksand:wght@500;600;700&display=swap">
 <style>
   :root{
-    --bg:#fff5f8; --card:#ffffff; --ink:#3a2330; --muted:#a58594;
-    --pink:#ff6b9d; --pink2:#ffb3cf; --me:#ff6b9d; --them:#f3e3ea;
+    --pink:#ffb3d1; --pink-m:#ff8fb8; --pink-d:#f0679a; --pink-l:#ffe6f0;
+    --blue:#a9d5ff; --blue-m:#7dbcff; --blue-d:#4f9cec; --blue-l:#e6f3ff;
+    --ink:#5a3a55; --muted:#9a7c96; --line:#ffd0e2;
+    --px:"Pixelify Sans","DotGothic16","Press Start 2P",ui-monospace,Menlo,Consolas,monospace;
+    --body:"Quicksand","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP","PingFang SC","Microsoft YaHei","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP","PingFang SC","Microsoft YaHei",sans-serif;
-       background:var(--bg);color:var(--ink);display:flex;justify-content:center;align-items:center}
-  .app{width:100%;max-width:480px;height:100dvh;max-height:760px;background:var(--card);
-       display:flex;flex-direction:column;overflow:hidden;position:relative}
-  @media(min-width:520px){.app{border-radius:24px;box-shadow:0 12px 40px rgba(255,107,157,.18);height:92vh}}
-  header{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
-         border-bottom:1px solid #fde1ea;gap:8px}
-  header h1{font-size:18px;color:var(--pink)}
-  .hright{display:flex;align-items:center;gap:10px}
-  .online{font-size:12px;color:var(--muted)}
-  select{font:inherit;font-size:12px;padding:5px 8px;border-radius:10px;border:2px solid #fde1ea;background:#fffafc;color:var(--ink)}
-  .screen{display:none;flex:1;flex-direction:column;padding:24px 20px;min-height:0}
-  .screen.active{display:flex}
-  .center{justify-content:center;align-items:center;text-align:center;gap:14px}
-  h2{font-size:22px}
-  p.sub{color:var(--muted);font-size:14px;line-height:1.5}
-  input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:2px solid #fde1ea;
-       font-size:16px;outline:none;background:#fffafc;color:var(--ink);text-align:center}
-  input:focus,textarea:focus{border-color:var(--pink2)}
-  button{font:inherit;cursor:pointer;border:none}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh;font-family:var(--body);color:var(--ink);line-height:1.45;
+    background-color:#ff9ac8;
+    background-image:radial-gradient(circle,rgba(255,255,255,.4) 0 2.4px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.4) 0 2.4px,transparent 3px);
+    background-size:24px 24px;background-position:0 0,12px 12px;
+  }
+  /* everything on the site is lowercase (people's chat messages stay as typed) */
+  body,button,select,option{text-transform:lowercase}
+  input::placeholder,textarea::placeholder{text-transform:lowercase}
+  .msg,.msg *{text-transform:none}
+  button{font:inherit;cursor:pointer;border:none;color:inherit}
   button:disabled{opacity:.5;cursor:default}
-  .btn{width:100%;padding:14px;border-radius:14px;background:var(--pink);color:#fff;font-weight:600;font-size:16px}
-  .btn:active{transform:scale(.98)}
-  .btn.ghost{background:#fff;color:var(--pink);border:2px solid var(--pink2)}
-  .err{color:#d6336c;font-size:13px;min-height:18px}
-  .options{width:100%;display:flex;flex-direction:column;gap:10px}
-  .opt{width:100%;padding:16px;border-radius:16px;background:#fffafc;border:2px solid #fde1ea;
-       font-size:16px;font-weight:600;color:var(--ink);text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .opt small{font-weight:400;color:var(--muted);font-size:12px}
-  .opt.sel{border-color:var(--pink);background:#fff0f5}
-  .opt.sel::after{content:"♡";color:var(--pink)}
-  .spinner{width:36px;height:36px;border-radius:50%;border:4px solid #fde1ea;border-top-color:var(--pink);
-           animation:spin 1s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue-m);outline-offset:2px}
+
+
+  /* pixel icons */
+  .ni{width:54px;height:54px}
+  .ni svg{width:36px;height:auto;display:block}
+  .ni[data-pix="key"] svg{transform:rotate(-28deg);width:40px}
+  .bigicon svg{width:48px;height:auto;display:block}
+  .bigicon[data-pix="key"] svg{transform:rotate(-28deg);width:54px}
+  .bigicon.beige{background:#fbf1e0;box-shadow:0 5px 0 #e5c99b}
+  /* beige chat rules button + page */
+  .navcard.beige{background:linear-gradient(135deg,#fdf4e4,#f7e6c8);box-shadow:0 5px 0 #e5c99b,0 10px 18px rgba(185,141,87,.2)}
+  .navcard.beige:hover{box-shadow:0 8px 0 #e5c99b,0 14px 22px rgba(185,141,87,.25)}
+  .navcard.beige:active{box-shadow:0 2px 0 #e5c99b}
+  .navcard.beige .nt small{color:#a98a63}
+  .rlist{list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:12px;background:#fbf1e0;border:3px solid #f0dcb8;border-radius:26px;padding:18px 16px}
+  .rlist li{counter-increment:r;display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:15px;line-height:1.55;color:var(--ink)}
+  .rlist li::before{content:counter(r);flex-shrink:0;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #e5c99b;color:#b98d57;font-family:var(--px);font-weight:700;display:grid;place-items:center;font-size:15px}
+  /* emoji verification boxes */
+  .emorow{display:flex;gap:16px;justify-content:center}
+  .emobox{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+  .emobox input.emo{width:104px;height:84px;font-size:40px;padding:0;border-radius:28px;text-align:center}
+
+  /* floating decorations */
+  .deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .deco span{position:absolute;opacity:.75;animation:float 7s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(8deg)}}
+
+  .wrap{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:14px 14px 40px}
+  .topbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:4px 4px 10px}
+  .online{font-size:12px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.7);padding:5px 10px;border-radius:999px}
+  .online:empty{display:none}
+  select{font:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;border:2px solid #fff;background:rgba(255,255,255,.85);color:var(--ink);cursor:pointer}
+
+  .card{
+    background:rgba(255,255,255,.9);border:4px solid #fff;border-radius:34px;
+    box-shadow:0 10px 0 rgba(214,76,134,.3),0 18px 40px rgba(214,76,134,.28);
+    padding:26px 22px;position:relative;overflow:hidden;
+  }
+  .screen{display:none;flex-direction:column;gap:14px;position:relative;animation:pop .35s ease}
+  .screen.active{display:flex}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  .center{align-items:center;text-align:center;justify-content:center;min-height:380px}
+
+  .px{font-family:var(--px);font-weight:700;letter-spacing:.5px}
+  h2.px{font-size:23px;line-height:1.25}
+  p.sub{color:var(--muted);font-size:14px;font-weight:600}
+  .err{color:#d6336c;font-size:13px;font-weight:700;min-height:18px}
+  .back{align-self:flex-start;background:var(--blue-l);color:var(--blue-d);font-weight:700;font-size:13px;padding:7px 14px;border-radius:999px;transition:transform .15s,background .15s}
+  .back:hover{transform:translateX(-2px);background:#d3e9ff}
+
+  /* landing */
+  .logo{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:2px}
+  .pixhearts{position:relative;width:96px;height:78px}
+  .pixhearts .ph1,.pixhearts .ph2{position:absolute;display:block;filter:drop-shadow(0 3px 0 rgba(90,58,85,.15))}
+  .pixhearts .ph1{width:62px;height:54px;left:0;top:0;animation:bob 2.6s ease-in-out infinite}
+  .pixhearts .ph2{width:52px;height:46px;right:0;bottom:0;animation:bob 2.6s ease-in-out .5s infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .pixhearts svg,.lh svg,.sadheart svg{width:100%;height:100%;display:block}
+  .title{font-family:var(--px);font-weight:700;font-size:clamp(38px,12vw,58px);line-height:1;letter-spacing:1px;text-shadow:3px 3px 0 #fff,5px 5px 0 rgba(90,58,85,.12)}
+  .t-hao{color:var(--pink-m)} .t-bin{color:var(--blue-m)} .t-ist{color:var(--ink);opacity:.8}
+  .t-heart{color:var(--pink-d);font-size:.55em;margin:0 3px;display:inline-block;vertical-align:middle;animation:beat 1.4s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+  .title2{font-family:var(--px);font-weight:700;font-size:clamp(17px,5vw,22px);color:var(--ink);letter-spacing:1px}
+  .tagline{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+
+  .nav{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+  .navcard{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:16px 18px;border-radius:999px;
+    background:var(--blue-l);border:3px solid #fff;box-shadow:0 5px 0 var(--blue),0 10px 18px rgba(79,156,236,.18);
+    transition:transform .15s,box-shadow .15s}
+  .navcard:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--blue),0 14px 22px rgba(79,156,236,.22)}
+  .navcard:active{transform:translateY(2px);box-shadow:0 2px 0 var(--blue)}
+  .navcard.hl{background:linear-gradient(135deg,#ffd3e5,#ffbfd9);box-shadow:0 6px 0 var(--pink-m),0 12px 22px rgba(240,103,154,.3);animation:glow 2.4s ease-in-out infinite}
+  .navcard.hl:hover{box-shadow:0 9px 0 var(--pink-m),0 16px 26px rgba(240,103,154,.35)}
+  .navcard.hl:active{box-shadow:0 2px 0 var(--pink-m)}
+  .navcard.done{animation:none;background:var(--pink-l)}
+  @keyframes glow{0%,100%{filter:none}50%{filter:brightness(1.04) saturate(1.1)}}
+  .ni{font-size:28px;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;flex-shrink:0}
+  .nt{display:flex;flex-direction:column;flex:1;min-width:0}
+  .nt b{font-family:var(--px);font-size:20px}
+  .nt small{font-size:12px;font-weight:600;color:var(--muted)}
+  .vbadge{font-size:11px;font-weight:700;background:#fff;color:var(--pink-d);padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .vbadge[hidden]{display:none}
+
+  .rules{margin-top:10px;padding:18px 16px;border-radius:28px;background:#fff;border:3px dashed var(--line);display:flex;flex-direction:column;gap:12px}
+  .rules h2{font-family:var(--px);font-size:22px;text-align:center}
+  .note{font-size:12px;color:var(--muted);font-weight:600;line-height:1.5}
+  .rules .note{text-align:center}
+  .rgrid{display:grid;gap:12px}
+  @media(min-width:520px){.rgrid{grid-template-columns:1fr 1fr}}
+  .rbox{border-radius:22px;padding:14px 14px 10px}
+  .rbox.do{background:var(--pink-l);border:3px solid var(--pink)}
+  .rbox.dont{background:var(--blue-l);border:3px solid var(--blue)}
+  .rbox h3{font-family:var(--px);font-size:16px;margin-bottom:6px}
+  .rbox.do h3{color:var(--pink-d)} .rbox.dont h3{color:var(--blue-d)}
+  .rl{list-style:none}
+  .rl li{font-size:13px;font-weight:600;line-height:1.45;padding-left:20px;position:relative;margin:7px 0}
+  .rl li::before{position:absolute;left:0;top:0;font-weight:700}
+  .rl.do li::before{content:"♡";color:var(--pink-d)}
+  .rl.dont li::before{content:"✕";color:var(--blue-d)}
+  .rtext{font-size:15px;font-weight:600;line-height:1.75;text-align:center;color:var(--ink);background:linear-gradient(135deg,var(--pink-l),var(--blue-l));border-radius:22px;padding:16px 18px}
+  .rnote{font-size:12px;font-weight:700;text-align:center;color:var(--muted);background:#fff7fb;border-radius:999px;padding:8px 12px}
+
+  /* shared inputs / buttons */
+  input[type=text]{width:100%;padding:14px 18px;border-radius:999px;border:3px solid var(--line);font:inherit;font-weight:600;font-size:16px;outline:none;background:#fffafd;color:var(--ink);text-align:center;transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus{border-color:var(--blue-m);box-shadow:0 0 0 4px rgba(125,188,255,.25)}
+  .btn{width:100%;padding:14px 20px;border-radius:999px;background:linear-gradient(135deg,var(--pink-m),var(--pink-d));color:#fff;font-family:var(--px);font-weight:700;font-size:18px;
+    box-shadow:0 5px 0 #d9548a;transition:transform .15s,box-shadow .15s}
+  .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 #d9548a}
+  .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #d9548a}
+  .btn.ghost{background:#fff;color:var(--blue-d);border:3px solid var(--blue);box-shadow:0 5px 0 var(--blue)}
+  .btn.ghost:hover:not(:disabled){box-shadow:0 7px 0 var(--blue)}
+  .btn.ghost:active:not(:disabled){box-shadow:0 2px 0 var(--blue)}
+  .row{display:flex;gap:10px;width:100%}
+  .row .btn{padding:12px;font-size:15px}
+  .pagehead{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .bigicon{font-size:42px;width:78px;height:78px;border-radius:50%;background:var(--pink-l);border:4px solid #fff;box-shadow:0 5px 0 var(--pink);display:grid;place-items:center}
+  .needv{background:var(--pink-l);color:var(--pink-d);font-weight:700;font-size:13px;text-align:center;border-radius:999px;padding:8px 14px}
+  .needv[hidden]{display:none}
+
+  /* preference page */
+  .pick-title{text-align:center;font-size:clamp(22px,7vw,30px);line-height:1.3}
+  .pick-title .c1{color:var(--pink-m)} .pick-title .c2{color:var(--blue-m)} .pick-title .c3{color:var(--ink);opacity:.75}
+  .options{display:flex;flex-direction:column;gap:12px;margin:4px 0 6px}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;padding:16px 20px;border-radius:999px;background:#fffafd;border:3px solid var(--line);
+    font-family:var(--px);font-weight:700;font-size:20px;text-align:left;transition:transform .15s,border-color .15s,background .15s}
+  .opt:hover{transform:translateY(-2px);border-color:var(--pink)}
+  .opt .oi{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--pink-l);color:var(--pink-d);font-size:20px;flex-shrink:0}
+  .opt[data-side="binneulist"] .oi{background:var(--blue-l);color:var(--blue-d)}
+  .opt[data-side="any"] .oi{background:#f1e9ff;color:#9a7bd6}
+  .opt.sel{border-color:var(--pink-d);background:var(--pink-l);box-shadow:0 0 0 4px rgba(255,143,184,.25)}
+  .opt.sel::after{content:"♡";margin-left:auto;color:var(--pink-d)}
+  .reasons .opt{font-family:var(--body);font-size:15px;padding:12px 18px;border-radius:999px}
+  .reasons .opt::before{content:none}
+  .reasons{display:flex;flex-direction:column;gap:8px}
+
+  /* loading + empty */
+  .lh{display:block;width:84px;height:74px;animation:beat 1.1s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(90,58,85,.15))}
+  .dots{display:flex;gap:8px}
+  .dots i{width:12px;height:12px;border-radius:50%;background:var(--blue-m);animation:hop 1s ease-in-out infinite}
+  .dots i:nth-child(2){background:var(--pink-m);animation-delay:.15s}
+  .dots i:nth-child(3){background:var(--blue-m);animation-delay:.3s}
+  @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+  #waitMsg{min-height:58px;transition:opacity .3s}
+  .sadheart{width:84px;height:74px;display:block;filter:drop-shadow(0 4px 0 rgba(90,58,85,.15));animation:bob 2.6s ease-in-out infinite}
+  .floaties{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .floaties span{position:absolute;bottom:-24px;font-size:20px;opacity:0;animation:rise 5s linear infinite}
+  .floaties span:nth-child(1){left:8%;animation-delay:0s;color:var(--pink-m)}
+  .floaties span:nth-child(2){left:24%;animation-delay:1.2s;color:var(--blue-m);font-size:16px}
+  .floaties span:nth-child(3){left:42%;animation-delay:2.4s;color:var(--pink-m)}
+  .floaties span:nth-child(4){left:60%;animation-delay:.6s;color:var(--blue-m)}
+  .floaties span:nth-child(5){left:76%;animation-delay:1.8s;color:var(--pink-m);font-size:16px}
+  .floaties span:nth-child(6){left:90%;animation-delay:3s;color:var(--blue-m)}
+  @keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-440px) rotate(25deg);opacity:0}}
+  .center > *:not(.floaties){position:relative;z-index:1}
 
   /* chat */
-  #chat{padding:0}
-  .statusrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;background:#fffafc;font-size:12px;color:var(--muted)}
+  .chatbox{background:#fff;border:3px solid var(--line);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+  .chathead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:linear-gradient(90deg,var(--pink-l),var(--blue-l));font-size:12px;font-weight:700;color:var(--ink)}
   .sw{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
-  .sw input{accent-color:var(--pink);width:16px;height:16px}
-  .bar{display:flex;gap:6px;padding:8px 10px}
-  .bar button{flex:1;padding:9px 4px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
-  .bar .skip{background:var(--pink);color:#fff}
-  .bar .ghost{background:#fff;color:var(--pink);border:2px solid var(--pink2)}
-  .bar .danger{background:#fff;color:#d6336c;border:2px solid #f6b8cd}
-  #log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:0}
-  .msg{max-width:78%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.35;word-wrap:break-word;overflow-wrap:anywhere}
-  .msg.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:5px}
-  .msg.them{align-self:flex-start;background:var(--them);border-bottom-left-radius:5px}
-  .msg .tr{font-size:11px;color:var(--muted);margin-top:4px;padding-top:4px;border-top:1px dashed #e2c6d1}
-  .sys{align-self:center;font-size:12px;color:var(--muted);padding:4px 0;text-align:center}
-  .typing{height:18px;padding:0 16px;font-size:12px;color:var(--muted)}
-  form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #fde1ea}
-  form input{text-align:left;padding:12px 14px;border-radius:22px}
-  form button{width:46px;height:46px;border-radius:50%;background:var(--pink);color:#fff;font-size:18px;flex-shrink:0}
+  .sw input{accent-color:var(--pink-d);width:16px;height:16px}
+  #log{height:min(50dvh,440px);min-height:250px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px}
+  .msg{max-width:80%;padding:10px 15px;border-radius:22px;font-size:15px;font-weight:600;line-height:1.4;word-wrap:break-word;overflow-wrap:anywhere}
+  .msg.me{align-self:flex-end;background:linear-gradient(135deg,#ffa9cc,#ff8fb8);color:#fff;border-bottom-right-radius:6px}
+  .msg.them{align-self:flex-start;background:var(--blue-l);border:2px solid var(--blue);border-bottom-left-radius:6px}
+  .msg .tr{font-size:11px;font-weight:600;color:var(--muted);margin-top:5px;padding-top:5px;border-top:2px dotted #c9def5}
+  .sys{align-self:center;font-size:12px;font-weight:700;color:var(--muted);background:#fff7fb;padding:5px 12px;border-radius:999px;text-align:center}
+  .typing{height:20px;padding:0 18px;font-size:12px;font-weight:700;color:var(--muted)}
+  form{display:flex;align-items:center;gap:10px;padding:10px 12px 12px}
+  form input[type=text]{text-align:left;padding:13px 18px;flex:1;min-width:0}
+  .send{flex-shrink:0;width:60px;height:48px;border-radius:999px;background:linear-gradient(135deg,var(--blue-m),var(--blue-d));color:#fff;display:grid;place-items:center;
+    box-shadow:0 4px 0 #3b82cf;transition:transform .15s,box-shadow .15s}
+  .send svg{width:22px;height:22px;transform:translateX(1px)}
+  .send:hover:not(:disabled){transform:translateY(-2px) rotate(-6deg);box-shadow:0 6px 0 #3b82cf}
+  .send:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #3b82cf}
+  .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+  .pill{flex:0 0 calc((100% - 16px)/3);display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;
+    background:var(--blue-l);border:2px solid var(--blue);color:var(--blue-d);transition:transform .15s,background .15s,box-shadow .15s}
+  @media(min-width:520px){.pill{flex-basis:calc((100% - 32px)/5)}}
+  .pill:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--blue)}
+  .pill:active{transform:translateY(1px);box-shadow:none}
+  .pill.rose{background:var(--pink-l);border-color:var(--pink);color:var(--pink-d)}
+  .pill.rose:hover{box-shadow:0 4px 0 var(--pink)}
+  .pill.main{background:linear-gradient(135deg,var(--pink-m),var(--pink-d));border-color:var(--pink-d);color:#fff}
+  .pill.main:hover{box-shadow:0 4px 0 #d9548a}
 
   /* modals */
-  .overlay{position:absolute;inset:0;background:rgba(58,35,48,.5);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+  .overlay{position:fixed;inset:0;background:rgba(90,58,85,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
   .overlay.show{display:flex}
-  .sheet{background:#fff;border-radius:22px;padding:20px;width:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-  .sheet h3{font-size:19px}
-  .sheet h4{font-size:14px;margin-top:2px}
-  .rl{list-style:none}
-  .rl li{font-size:14px;line-height:1.45;padding-left:22px;position:relative;margin:6px 0}
-  .rl.do li::before{content:"✓";color:#2f9e6b;position:absolute;left:0;font-weight:700}
-  .rl.dont li::before{content:"✕";color:#d6336c;position:absolute;left:0;font-weight:700}
-  .note{font-size:12px;color:var(--muted);line-height:1.5}
-  .reasons{display:flex;flex-direction:column;gap:8px}
-  .reasons .opt{padding:12px 14px;font-size:14px}
-  textarea{width:100%;min-height:64px;resize:none;padding:10px 12px;border-radius:12px;border:2px solid #fde1ea;font:inherit;font-size:14px;outline:none;background:#fffafc;color:var(--ink)}
-  .row{display:flex;gap:8px}
-  .row .btn{padding:12px;font-size:15px}
-  .toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(58,35,48,.92);color:#fff;font-size:13px;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90%;text-align:center}
-  .toast.show{opacity:1}
+  .sheet{background:#fff;border:4px solid var(--pink);border-radius:30px;padding:20px;width:100%;max-width:440px;max-height:92dvh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;animation:pop .25s ease}
+  .sheet h3{font-family:var(--px);font-size:22px}
+  .sheet .rbox h4{font-family:var(--px);font-size:15px;margin-bottom:4px}
+  textarea{width:100%;min-height:64px;resize:none;padding:12px 16px;border-radius:20px;border:3px solid var(--line);font:inherit;font-weight:600;font-size:14px;outline:none;background:#fffafd;color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:90%;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+
+  @media(max-width:420px){.card{padding:22px 16px;border-radius:28px} .nt b{font-size:18px} .ni{width:40px;height:40px;font-size:24px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1>anon chat ♡</h1>
-    <div class="hright">
-      <span class="online" id="online"></span>
-      <select id="lang" aria-label="Language">
-        <option value="en">English</option>
-        <option value="ja">日本語</option>
-        <option value="zh">中文</option>
-      </select>
-    </div>
-  </header>
+<div class="deco" id="deco" aria-hidden="true"></div>
 
-  <!-- 1. Fan verification -->
-  <section class="screen center active" id="verify">
-    <h2 data-i18n="verifyTitle"></h2>
-    <p class="sub"><span data-i18n="verifyDesc"></span><br><span data-i18n="verifyDesc2"></span><br><small data-i18n="verifyFormat"></small></p>
-    <input id="code" type="text" placeholder="DDMMYYDDMMYY" inputmode="numeric" autocomplete="off" autocapitalize="off">
-    <div class="err" id="verr"></div>
-    <button class="btn" id="vbtn" data-i18n="verifyBtn"></button>
-  </section>
-
-  <!-- 2. Pick side -->
-  <section class="screen" id="pick">
-    <h2 style="margin-bottom:6px" data-i18n="pickTitle"></h2>
-    <p class="sub" style="margin-bottom:18px" data-i18n="pickDesc"></p>
-    <div class="options">
-      <button class="opt" data-side="neulbinist">neulbinist <small>NeulBin</small></button>
-      <button class="opt" data-side="binneulist">binneulist <small>BinNeul</small></button>
-      <button class="opt" data-side="any"><span data-i18n="anySide"></span> <small data-i18n="anySub"></small></button>
-    </div>
-    <div style="flex:1"></div>
-    <div class="err" id="perr"></div>
-    <button class="btn" id="connect" disabled data-i18n="connect"></button>
-  </section>
-
-  <!-- 3. Waiting -->
-  <section class="screen center" id="wait">
-    <div class="spinner"></div>
-    <h2 data-i18n="waitTitle"></h2>
-    <p class="sub" data-i18n="waitDesc"></p>
-    <button class="btn ghost" id="cancel" data-i18n="cancel"></button>
-  </section>
-
-  <!-- 4. Chat -->
-  <section class="screen" id="chat">
-    <div class="statusrow">
-      <span id="status"></span>
-      <label class="sw"><input type="checkbox" id="autotr"><span data-i18n="autoTranslate"></span></label>
-    </div>
-    <div class="bar">
-      <button class="ghost" id="leave" data-i18n="leave"></button>
-      <button class="ghost" id="rulesBtn" data-i18n="rulesBtn"></button>
-      <button class="danger" id="reportBtn" data-i18n="report"></button>
-      <button class="danger" id="blockBtn" data-i18n="block"></button>
-      <button class="skip" id="skip" data-i18n="skip"></button>
-    </div>
-    <div id="log"></div>
-    <div class="typing" id="typing"></div>
-    <form id="form">
-      <input id="msg" type="text" data-i18n-ph="placeholder" autocomplete="off" maxlength="500">
-      <button type="submit" id="send" aria-label="Send">➤</button>
-    </form>
-  </section>
-
-  <!-- Rules popup -->
-  <div class="overlay" id="rulesModal">
-    <div class="sheet">
-      <h3 data-i18n="rulesTitle"></h3>
-      <p class="note" data-i18n="rulesIntro"></p>
-      <div><h4 data-i18n="doTitle"></h4><ul class="rl do" id="doList"></ul></div>
-      <div><h4 data-i18n="dontTitle"></h4><ul class="rl dont" id="dontList"></ul></div>
-      <p class="note" data-i18n="rulesNote"></p>
-      <button class="btn" id="rulesOk"></button>
-    </div>
+<div class="wrap">
+  <div class="topbar">
+    <span class="online" id="online"></span>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+      <option value="zh">中文</option>
+      <option value="ko">한국어</option>
+    </select>
   </div>
 
-  <!-- Report popup -->
-  <div class="overlay" id="reportModal">
-    <div class="sheet">
-      <h3 data-i18n="reportTitle"></h3>
-      <p class="note" data-i18n="reportDesc"></p>
-      <div class="reasons" id="reasons"></div>
-      <textarea id="rnote" maxlength="300" data-i18n-ph="reportNote"></textarea>
-      <div class="row">
-        <button class="btn ghost" id="rcancel" data-i18n="cancel"></button>
-        <button class="btn" id="rsend" disabled data-i18n="reportSend"></button>
+  <main class="card">
+
+    <!-- Landing page -->
+    <section class="screen active" id="landing">
+      <div class="logo" role="img" aria-label="haobinist anonymous chat">
+        <div class="pixhearts" aria-hidden="true"><span class="ph1" data-pixheart="blue"></span><span class="ph2" data-pixheart="pink"></span></div>
+        <div class="title" aria-hidden="true"><span class="t-hao">hao</span><span class="t-heart">♡</span><span class="t-bin">bin</span><span class="t-ist">ist</span></div>
+        <div class="title2" aria-hidden="true">anonymous chat</div>
+        <p class="tagline">talk anonymously, connect with zerocola</p>
       </div>
-    </div>
-  </div>
 
-  <!-- Confirm popup -->
-  <div class="overlay" id="confirmModal">
-    <div class="sheet">
-      <h3 data-i18n="blockTitle"></h3>
-      <p class="note" style="font-size:14px" data-i18n="blockDesc"></p>
-      <div class="row">
-        <button class="btn ghost" id="ccancel" data-i18n="cancel"></button>
-        <button class="btn" id="cok" data-i18n="block"></button>
+      <nav class="nav">
+        <button class="navcard hl" id="goVerify">
+          <span class="ni" data-pix="key" aria-hidden="true"></span>
+          <span class="nt"><b data-i18n="navVerify"></b><small data-i18n="navVerifyDesc"></small></span>
+          <span class="vbadge" id="vbadge" hidden data-i18n="verifiedBadge"></span>
+        </button>
+        <button class="navcard" id="goConnect">
+          <span class="ni" data-pix="bubble" aria-hidden="true"></span>
+          <span class="nt"><b data-i18n="navConnect"></b><small data-i18n="navConnectDesc"></small></span>
+        </button>
+        <button class="navcard beige" id="goRules">
+          <span class="ni" data-pix="note" aria-hidden="true"></span>
+          <span class="nt"><b data-i18n="navRules"></b><small data-i18n="navRulesDesc"></small></span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- Verification page -->
+    <section class="screen" id="verify">
+      <button class="back" data-back="landing" data-i18n="back"></button>
+      <div class="pagehead">
+        <div class="bigicon" data-pix="key" aria-hidden="true"></div>
+        <h2 class="px" data-i18n="verifyTitle"></h2>
       </div>
-    </div>
-  </div>
+      <p class="sub" style="text-align:center" data-i18n="verifyDesc"></p>
+      <p class="needv" id="vneed" hidden data-i18n="needVerify"></p>
+      <p class="px" style="text-align:center;font-size:17px;line-height:1.4" data-i18n="verifyAsk"></p>
+      <div class="emorow">
+        <label class="emobox"><span>hao</span><input class="emo" id="e1" type="text" maxlength="12" placeholder="?" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="emobox"><span>hanbin</span><input class="emo" id="e2" type="text" maxlength="12" placeholder="?" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      </div>
+      <div class="err" id="verr"></div>
+      <button class="btn" id="vbtn" data-i18n="verifyBtn"></button>
+    </section>
 
-  <div class="toast" id="toast"></div>
+    <!-- Chat rules page -->
+    <section class="screen" id="rulespage">
+      <button class="back" data-back="landing" data-i18n="back"></button>
+      <div class="pagehead">
+        <div class="bigicon beige" data-pix="note" aria-hidden="true"></div>
+        <h2 class="px" data-i18n="rulesTitle"></h2>
+        <p class="sub" data-i18n="rulesIntro"></p>
+      </div>
+      <ol class="rlist">
+        <li data-i18n="rule1"></li>
+        <li data-i18n="rule2"></li>
+        <li data-i18n="rule3"></li>
+        <li data-i18n="rule4"></li>
+        <li data-i18n="rule5"></li>
+      </ol>
+    </section>
+
+    <!-- Preference selection page -->
+    <section class="screen" id="pick">
+      <button class="back" data-back="landing" data-i18n="back"></button>
+      <h2 class="px pick-title"><span class="c1">neulbin</span> <span class="c2">binneul</span> <span class="c3">no preference</span></h2>
+      <p class="sub" style="text-align:center" data-i18n="pickDesc"></p>
+      <div class="options">
+        <button class="opt" data-side="neulbinist"><span class="oi" aria-hidden="true">✿</span><span>neulbin</span></button>
+        <button class="opt" data-side="binneulist"><span class="oi" aria-hidden="true">❀</span><span>binneul</span></button>
+        <button class="opt" data-side="any"><span class="oi" aria-hidden="true">✦</span><span>no preference</span></button>
+      </div>
+      <button class="btn" id="connect" disabled data-i18n="connect"></button>
+    </section>
+
+    <!-- Connecting / loading screen -->
+    <section class="screen center" id="wait">
+      <div class="floaties" aria-hidden="true"><span>♡</span><span>✦</span><span>♡</span><span>✧</span><span>♡</span><span>✦</span></div>
+      <span class="lh" data-pixheart="pink" aria-hidden="true"></span>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h2 class="px" id="waitMsg" aria-live="polite"></h2>
+      <p class="sub" data-i18n="waitDesc"></p>
+      <button class="btn ghost" id="cancel" data-i18n="cancel" style="max-width:260px"></button>
+    </section>
+
+    <!-- No match screen -->
+    <section class="screen center" id="nomatch">
+      <div class="floaties" aria-hidden="true"><span>♡</span><span>✦</span><span>♡</span><span>✧</span><span>♡</span><span>✦</span></div>
+      <span class="sadheart" data-pixheart="blue" aria-hidden="true"></span>
+      <h2 class="px" data-i18n="noMatchTitle"></h2>
+      <p class="sub" data-i18n="noMatchDesc"></p>
+      <div class="row" style="max-width:360px">
+        <button class="btn" id="tryAgain" data-i18n="tryAgain"></button>
+        <button class="btn ghost" id="changePref" data-i18n="changePref"></button>
+      </div>
+    </section>
+
+    <!-- Chat -->
+    <section class="screen" id="chat">
+      <div class="chatbox">
+        <div class="chathead">
+          <span id="status"></span>
+          <label class="sw"><input type="checkbox" id="autotr"><span data-i18n="autoTranslate"></span></label>
+        </div>
+        <div id="log"></div>
+        <div class="typing" id="typing"></div>
+        <form id="form">
+          <input id="msg" type="text" data-i18n-ph="placeholder" autocomplete="off" maxlength="500">
+          <button type="submit" class="send" id="send" aria-label="Send">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 20.5 22 12 2.5 3.5l.01 6.6L15 12 2.51 13.9z"/></svg>
+          </button>
+        </form>
+      </div>
+      <div class="actions">
+        <button class="pill" id="leave"><span aria-hidden="true">‹</span><span data-i18n="leave"></span></button>
+        <button class="pill" id="rulesBtn"><span aria-hidden="true">✿</span><span data-i18n="rulesBtn"></span></button>
+        <button class="pill rose" id="reportBtn"><span aria-hidden="true">⚑</span><span data-i18n="report"></span></button>
+        <button class="pill rose" id="blockBtn"><span aria-hidden="true">✖</span><span data-i18n="block"></span></button>
+        <button class="pill main" id="skip"><span aria-hidden="true">»</span><span data-i18n="skip"></span></button>
+      </div>
+    </section>
+
+  </main>
 </div>
+
+<!-- Rules popup -->
+<div class="overlay" id="rulesModal">
+  <div class="sheet">
+    <h3 data-i18n="rulesTitle"></h3>
+    <p class="note" data-i18n="rulesIntro"></p>
+    <p class="rtext" data-i18n="rulesBody"></p>
+    <button class="btn" id="rulesOk"></button>
+  </div>
+</div>
+
+<!-- Report popup -->
+<div class="overlay" id="reportModal">
+  <div class="sheet">
+    <h3 data-i18n="reportTitle"></h3>
+    <p class="note" data-i18n="reportDesc"></p>
+    <div class="reasons" id="reasons"></div>
+    <textarea id="rnote" maxlength="300" data-i18n-ph="reportNote"></textarea>
+    <div class="row">
+      <button class="btn ghost" id="rcancel" data-i18n="cancel"></button>
+      <button class="btn" id="rsend" disabled data-i18n="reportSend"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Block confirm popup -->
+<div class="overlay" id="confirmModal">
+  <div class="sheet">
+    <h3 data-i18n="blockTitle"></h3>
+    <p class="note" style="font-size:14px" data-i18n="blockDesc"></p>
+    <div class="row">
+      <button class="btn ghost" id="ccancel" data-i18n="cancel"></button>
+      <button class="btn" id="cok" data-i18n="block"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -200,32 +414,26 @@
   /* ---------------- translations (UI) ---------------- */
   const I18N = {
     en: {
-      verifyTitle:"fan verification ♡", verifyDesc:"Only real fans get in.",
-      verifyDesc2:"Type Hao & Hanbin's birthdays to continue.", verifyFormat:"format: DDMMYYDDMMYY",
-      verifyBtn:"Verify", errEnter:"Enter the passcode.", errWrong:"Wrong passcode.",
+      navVerify:"Verification", navVerifyDesc:"prove you're a fan", navConnect:"Connect", navConnectDesc:"meet someone",
+      verifiedBadge:"verified ✓", needVerify:"please verify first ♡", verifiedToast:"verified ♡", back:"‹ Back",
+      verifyTitle:"fan verification ♡", verifyDesc:"verify that you're a haobinist", verifyAsk:"what are hao & hanbin's representative emojis?",
+      verifyBtn:"Verify", errEnter:"enter both emojis.", errWrong:"wrong emojis, try again.",
       errRate:"Too many tries. Wait a few minutes.", errNetwork:"Network error, try again.",
       errExpired:"Session expired, verify again.", errBanned:"You're temporarily restricted because of reports.",
-      pickTitle:"Who are you? ♡", pickDesc:"You'll be matched with someone like you.",
-      anySide:"no preference", anySub:"match anyone", connect:"Connect",
-      waitTitle:"Finding someone…", waitDesc:"Hang tight, matching you now ♡", cancel:"Cancel",
+      pickDesc:"You'll only be matched with someone who picked the same ♡", connect:"Connect",
+      wait1:"looking for your special someone... ♡", wait2:"searching for your matching person...", wait3:"a little heart is looking for you...",
+      waitDesc:"Hang tight, this can take a moment ♡", cancel:"Cancel",
+      noMatchTitle:"No one matches your preference right now... ♡", noMatchDesc:"You'll find your person soon! Try again later. ♡",
+      tryAgain:"Try again", changePref:"Change preference",
       online:"{n} online", statusConnected:"Connected · be kind", statusDisc:"Disconnected",
-      matchedWith:"You're chatting with {who} ♡", whoNeulbin:"a neulbinist", whoBinneul:"a binneulist", whoAny:"someone",
+      matchedWith:"You're chatting with {who} ♡", whoNeulbin:"a neulbin", whoBinneul:"a binneul", whoAny:"someone (no preference)",
       partnerLeft:"Your partner left.", placeholder:"Say something…", typing:"typing…",
       skip:"Skip", block:"Block", report:"Report", leave:"Leave", rulesBtn:"Rules",
       autoTranslate:"Auto-translate", translating:"translating…", translateFail:"couldn't translate",
-      rulesTitle:"Chat rules ♡", rulesIntro:"Please read before you connect.",
-      doTitle:"Please do", dontTitle:"Please don't",
-      do1:"Be kind and respectful. Everyone here is a fan like you.",
-      do2:"Keep it fun: talk about Hanbin, Hao and the fandom.",
-      do3:"Keep your personal info private.",
-      do4:"Use Skip, Block or Report if something feels wrong.",
-      dont1:"No harassment, hate, bullying or threats.",
-      dont2:"No sexual or explicit content, and no sexual talk about the members.",
-      dont3:"Don't share or ask for real names, socials, phone numbers, locations or photos.",
-      dont4:"No ship wars, and no bashing members or other fans.",
-      dont5:"No spam, ads or links.",
-      dont6:"Don't pretend to be the members or staff.",
-      rulesNote:"Chats are anonymous and not saved. Repeated reports can get you restricted.",
+      rulesTitle:"chat rules ♡", rulesIntro:"please read before you connect.",
+      rulesBody:"this is a space for open and anonymous conversations. please respect each other's boundaries, avoid sharing personal information or spamming, and be considerate of others. let's keep this a comfortable and enjoyable space for everyone",
+      navRules:"chat rules", navRulesDesc:"read before you connect",
+      rule1:"this is a space for open and anonymous conversations.", rule2:"please respect each other's boundaries.", rule3:"avoid sharing personal information or spamming.", rule4:"be considerate of others.", rule5:"let's keep this a comfortable and enjoyable space for everyone",
       agree:"I agree, connect ♡", close:"Close",
       reportTitle:"Report this person",
       reportDesc:"Pick a reason. The last few messages from this chat are sent with your report.",
@@ -237,32 +445,26 @@
       blocked:"Blocked."
     },
     ja: {
-      verifyTitle:"ファン認証 ♡", verifyDesc:"本物のファンだけが入れます。",
-      verifyDesc2:"続けるには、ハオとハンビンの誕生日を入力してください。", verifyFormat:"形式：DDMMYYDDMMYY",
-      verifyBtn:"認証する", errEnter:"パスコードを入力してください。", errWrong:"パスコードが違います。",
+      navVerify:"認証", navVerifyDesc:"ファンの証明", navConnect:"接続", navConnectDesc:"誰かと出会う",
+      verifiedBadge:"認証済み ✓", needVerify:"先に認証してください ♡", verifiedToast:"認証しました ♡", back:"‹ 戻る",
+      verifyTitle:"ファン認証 ♡", verifyDesc:"あなたがハオビニストか確認します", verifyAsk:"ハオとハンビンの代表絵文字は何ですか？",
+      verifyBtn:"認証する", errEnter:"絵文字を2つとも入力してください。", errWrong:"絵文字が違います。もう一度お試しください。",
       errRate:"試行回数が多すぎます。数分待ってください。", errNetwork:"通信エラーです。もう一度お試しください。",
       errExpired:"セッションの有効期限が切れました。もう一度認証してください。", errBanned:"通報により一時的に利用が制限されています。",
-      pickTitle:"あなたはどっち？ ♡", pickDesc:"同じタイプの人とマッチングします。",
-      anySide:"どちらでもOK", anySub:"誰とでも", connect:"接続する",
-      waitTitle:"相手を探しています…", waitDesc:"少々お待ちください ♡", cancel:"キャンセル",
+      pickDesc:"同じものを選んだ人とだけマッチングします ♡", connect:"接続する",
+      wait1:"あなたの特別な誰かを探しています… ♡", wait2:"マッチする相手を探しています…", wait3:"小さなハートがあなたを探しています…",
+      waitDesc:"少々お待ちください ♡", cancel:"キャンセル",
+      noMatchTitle:"今はあなたの好みに合う人がいません… ♡", noMatchDesc:"きっとすぐ出会えるよ！あとでもう一度試してね ♡",
+      tryAgain:"もう一度探す", changePref:"好みを変える",
       online:"オンライン {n}人", statusConnected:"接続中 · やさしくね", statusDisc:"切断されました",
-      matchedWith:"{who}とチャット中です ♡", whoNeulbin:"neulbinist の人", whoBinneul:"binneulist の人", whoAny:"誰か",
+      matchedWith:"{who}とチャット中です ♡", whoNeulbin:"neulbin の人", whoBinneul:"binneul の人", whoAny:"誰か（no preference）",
       partnerLeft:"相手が退出しました。", placeholder:"メッセージを入力…", typing:"入力中…",
       skip:"スキップ", block:"ブロック", report:"通報", leave:"退出", rulesBtn:"ルール",
       autoTranslate:"自動翻訳", translating:"翻訳中…", translateFail:"翻訳できませんでした",
       rulesTitle:"チャットのルール ♡", rulesIntro:"接続する前にお読みください。",
-      doTitle:"お願いしたいこと", dontTitle:"禁止事項",
-      do1:"思いやりを持って接してください。ここにいるのはみんなあなたと同じファンです。",
-      do2:"ハンビンやハオ、ファン活の話を楽しんでください。",
-      do3:"個人情報は守ってください。",
-      do4:"嫌な思いをしたら、スキップ・ブロック・通報を使ってください。",
-      dont1:"嫌がらせ、ヘイト、いじめ、脅迫は禁止です。",
-      dont2:"性的・露骨な内容、メンバーへの性的な話題は禁止です。",
-      dont3:"本名、SNS、電話番号、居場所、写真の共有・要求は禁止です。",
-      dont4:"カップリング論争や、メンバー・他のファンへの中傷は禁止です。",
-      dont5:"スパム、広告、リンクの投稿は禁止です。",
-      dont6:"メンバーやスタッフのなりすましは禁止です。",
-      rulesNote:"チャットは匿名で、保存されません。通報が重なると利用制限される場合があります。",
+      rulesBody:"ここはオープンで匿名の会話のためのスペースです。お互いの境界線を尊重し、個人情報の共有やスパムは避けて、他の人への思いやりを忘れないでください。みんなにとって居心地がよく楽しい場所にしましょう",
+      navRules:"チャットのルール", navRulesDesc:"接続する前にお読みください",
+      rule1:"ここはオープンで匿名の会話のためのスペースです。", rule2:"お互いの境界線を尊重してください。", rule3:"個人情報の共有やスパムは避けてください。", rule4:"他の人への思いやりを忘れないでください。", rule5:"みんなにとって居心地がよく楽しい場所にしましょう",
       agree:"同意して接続 ♡", close:"閉じる",
       reportTitle:"この相手を通報",
       reportDesc:"理由を選んでください。通報には、このチャットの直近のメッセージが添付されます。",
@@ -274,32 +476,26 @@
       blocked:"ブロックしました。"
     },
     zh: {
-      verifyTitle:"粉丝验证 ♡", verifyDesc:"只有真正的粉丝才能进入。",
-      verifyDesc2:"请输入 Hao 和 Hanbin 的生日以继续。", verifyFormat:"格式：DDMMYYDDMMYY",
-      verifyBtn:"验证", errEnter:"请输入口令。", errWrong:"口令不正确。",
+      navVerify:"验证", navVerifyDesc:"证明你是粉丝", navConnect:"连接", navConnectDesc:"遇见某人",
+      verifiedBadge:"已验证 ✓", needVerify:"请先完成验证 ♡", verifiedToast:"验证成功 ♡", back:"‹ 返回",
+      verifyTitle:"粉丝验证 ♡", verifyDesc:"验证你是不是 haobinist", verifyAsk:"Hao 和 Hanbin 的代表表情符号是什么？",
+      verifyBtn:"验证", errEnter:"请填写两个表情符号。", errWrong:"表情符号不对，请再试一次。",
       errRate:"尝试次数过多，请稍等几分钟。", errNetwork:"网络错误，请重试。",
       errExpired:"会话已过期，请重新验证。", errBanned:"因被举报，你已被暂时限制使用。",
-      pickTitle:"你是哪一派？ ♡", pickDesc:"将为你匹配同类型的人。",
-      anySide:"都可以", anySub:"匹配任何人", connect:"连接",
-      waitTitle:"正在寻找聊天对象…", waitDesc:"请稍等，正在为你匹配 ♡", cancel:"取消",
+      pickDesc:"只会匹配到选择相同的人 ♡", connect:"连接",
+      wait1:"正在寻找你的特别的人… ♡", wait2:"正在搜索与你匹配的人…", wait3:"一颗小小的爱心正在找你…",
+      waitDesc:"请稍等，可能需要一点时间 ♡", cancel:"取消",
+      noMatchTitle:"现在没有人与你的偏好匹配… ♡", noMatchDesc:"你很快就会遇到那个人的！稍后再试试吧 ♡",
+      tryAgain:"再试一次", changePref:"更换偏好",
       online:"{n} 人在线", statusConnected:"已连接 · 请友善相处", statusDisc:"已断开",
-      matchedWith:"你正在和{who}聊天 ♡", whoNeulbin:"一位 neulbinist", whoBinneul:"一位 binneulist", whoAny:"某人",
+      matchedWith:"你正在和{who}聊天 ♡", whoNeulbin:"一位 neulbin", whoBinneul:"一位 binneul", whoAny:"某人（no preference）",
       partnerLeft:"对方已离开。", placeholder:"说点什么…", typing:"对方正在输入…",
       skip:"跳过", block:"屏蔽", report:"举报", leave:"离开", rulesBtn:"规则",
       autoTranslate:"自动翻译", translating:"翻译中…", translateFail:"无法翻译",
       rulesTitle:"聊天规则 ♡", rulesIntro:"连接前请先阅读。",
-      doTitle:"请这样做", dontTitle:"请不要",
-      do1:"友善、尊重对方，这里的每个人都是和你一样的粉丝。",
-      do2:"开心聊天：聊聊 Hanbin、Hao 和粉丝圈。",
-      do3:"请保护好个人信息。",
-      do4:"觉得不对劲时，请使用跳过、屏蔽或举报。",
-      dont1:"禁止骚扰、仇恨言论、霸凌或威胁。",
-      dont2:"禁止色情或露骨内容，也不得对成员进行性方面的讨论。",
-      dont3:"不要分享或索取真实姓名、社交账号、电话、位置或照片。",
-      dont4:"禁止站队争吵，或攻击成员及其他粉丝。",
-      dont5:"禁止刷屏、广告或链接。",
-      dont6:"不得冒充成员或工作人员。",
-      rulesNote:"聊天是匿名的，不会被保存。多次被举报可能会被限制使用。",
+      rulesBody:"这里是一个开放且匿名的交流空间。请尊重彼此的界限，避免分享个人信息或刷屏，并体谅他人。让我们一起把这里变成一个让大家都舒适愉快的空间",
+      navRules:"聊天规则", navRulesDesc:"连接前请先阅读",
+      rule1:"这里是一个开放且匿名的交流空间。", rule2:"请尊重彼此的界限。", rule3:"避免分享个人信息或刷屏。", rule4:"请体谅他人。", rule5:"让我们一起把这里变成一个让大家都舒适愉快的空间",
       agree:"同意并连接 ♡", close:"关闭",
       reportTitle:"举报此人",
       reportDesc:"请选择原因。举报时会附上本次聊天最近的几条消息。",
@@ -309,12 +505,42 @@
       reportThanks:"举报已提交，对方也已被屏蔽。",
       blockTitle:"屏蔽此人？", blockDesc:"以后不会再匹配到此人。随后将为你寻找新的聊天对象。",
       blocked:"已屏蔽。"
+    },
+    ko: {
+      navVerify:"인증", navVerifyDesc:"팬임을 증명하세요", navConnect:"연결", navConnectDesc:"누군가 만나기",
+      verifiedBadge:"인증됨 ✓", needVerify:"먼저 인증해 주세요 ♡", verifiedToast:"인증 완료 ♡", back:"‹ 뒤로",
+      verifyTitle:"팬 인증 ♡", verifyDesc:"haobinist인지 확인할게요", verifyAsk:"하오와 한빈의 대표 이모지는 무엇인가요?",
+      verifyBtn:"인증하기", errEnter:"이모지를 두 칸 모두 입력하세요.", errWrong:"이모지가 틀렸어요. 다시 시도해 주세요.",
+      errRate:"시도 횟수가 너무 많아요. 몇 분 후에 다시 해 주세요.", errNetwork:"네트워크 오류예요. 다시 시도해 주세요.",
+      errExpired:"세션이 만료되었어요. 다시 인증해 주세요.", errBanned:"신고로 인해 일시적으로 이용이 제한되었어요.",
+      pickDesc:"같은 것을 고른 사람과만 연결돼요 ♡", connect:"연결하기",
+      wait1:"특별한 누군가를 찾고 있어요... ♡", wait2:"잘 맞는 사람을 찾고 있어요...", wait3:"작은 하트가 당신을 찾고 있어요...",
+      waitDesc:"잠시만 기다려 주세요 ♡", cancel:"취소",
+      noMatchTitle:"지금은 취향이 맞는 사람이 없어요... ♡", noMatchDesc:"곧 만나게 될 거예요! 나중에 다시 시도해 보세요 ♡",
+      tryAgain:"다시 시도", changePref:"취향 바꾸기",
+      online:"{n}명 접속 중", statusConnected:"연결됨 · 친절하게 대해 주세요", statusDisc:"연결이 끊어졌어요",
+      matchedWith:"{who}와(과) 채팅 중이에요 ♡", whoNeulbin:"neulbin인 사람", whoBinneul:"binneul인 사람", whoAny:"누군가 (no preference)",
+      partnerLeft:"상대방이 나갔어요.", placeholder:"메시지를 입력하세요…", typing:"입력 중…",
+      skip:"넘기기", block:"차단", report:"신고", leave:"나가기", rulesBtn:"규칙",
+      autoTranslate:"자동 번역", translating:"번역 중…", translateFail:"번역할 수 없어요",
+      rulesTitle:"채팅 규칙 ♡", rulesIntro:"연결하기 전에 읽어 주세요.",
+      rulesBody:"이곳은 열린 마음으로 익명으로 대화하는 공간이에요. 서로의 경계를 존중하고, 개인정보 공유나 스팸은 피하고, 다른 사람을 배려해 주세요. 모두에게 편안하고 즐거운 공간으로 만들어 가요",
+      navRules:"채팅 규칙", navRulesDesc:"연결하기 전에 읽어 주세요",
+      rule1:"이곳은 열린 마음으로 익명으로 대화하는 공간이에요.", rule2:"서로의 경계를 존중해 주세요.", rule3:"개인정보 공유나 스팸은 피해 주세요.", rule4:"다른 사람을 배려해 주세요.", rule5:"모두에게 편안하고 즐거운 공간으로 만들어 가요",
+      agree:"동의하고 연결하기 ♡", close:"닫기",
+      reportTitle:"이 사람 신고하기",
+      reportDesc:"이유를 선택해 주세요. 이 채팅의 최근 메시지가 신고와 함께 전송돼요.",
+      reasonHarassment:"괴롭힘 또는 혐오", reasonSexual:"성적이거나 노골적인 내용",
+      reasonPersonal:"개인정보 요구", reasonSpam:"스팸 또는 광고", reasonOther:"기타",
+      reportNote:"자세한 내용 (선택)", reportSend:"신고하기",
+      reportThanks:"신고했어요. 상대방도 차단되었어요.",
+      blockTitle:"이 사람을 차단할까요?", blockDesc:"다시는 이 사람과 연결되지 않아요. 새로운 사람을 찾아 드릴게요.",
+      blocked:"차단했어요."
     }
   };
 
   const $ = (id) => document.getElementById(id);
-  const screens = ["verify","pick","wait","chat"];
-  const show = (id) => screens.forEach(s => $(s).classList.toggle("active", s === id));
+  const screens = ["landing","verify","rulespage","pick","wait","nomatch","chat"];
 
   function lsGet(k){ try{return localStorage.getItem(k)}catch(e){return null} }
   function lsSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
@@ -326,7 +552,7 @@
     const s = lsGet("lang");
     if (s && I18N[s]) return s;
     const n = (navigator.language || "en").toLowerCase();
-    return n.indexOf("ja") === 0 ? "ja" : n.indexOf("zh") === 0 ? "zh" : "en";
+    return n.indexOf("ja") === 0 ? "ja" : n.indexOf("zh") === 0 ? "zh" : n.indexOf("ko") === 0 ? "ko" : "en";
   })();
   const t = (k, vars) => {
     let s = (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
@@ -336,16 +562,78 @@
 
   let socket = null, side = null, inChat = false, hasPartner = false, typingTimer = null;
   let statusKey = null, onlineCount = null, rulesMode = "agree", rulesCb = null;
-  let lastReceived = [];
+  let lastReceived = [], afterVerify = "landing", waitTimer = null, waitIdx = 0;
+
+  /* ---------------- cute decorations ---------------- */
+  const HEART = ["01100110","11111111","11111111","11111111","01111110","00111100","00011000"];
+  function pixHeart(color){
+    let dark = "", fill = "";
+    HEART.forEach((row, y) => [].forEach.call(row, (c, x) => {
+      if (c === "1") {
+        dark += '<rect x="' + (x-.3) + '" y="' + (y-.3) + '" width="1.6" height="1.6"/>';
+        fill += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+      }
+    }));
+    return '<svg viewBox="-0.5 -0.5 9 8" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<g fill="#5a3a55">' + dark + '</g><g fill="' + color + '">' + fill + '</g>' +
+      '<rect x="1" y="1" width="1" height="1" fill="#fff" opacity=".85"/><rect x="2" y="1" width="1" height="1" fill="#fff" opacity=".5"/></svg>';
+  }
+  document.querySelectorAll("[data-pixheart]").forEach(el => {
+    el.innerHTML = pixHeart(el.dataset.pixheart === "blue" ? "#a9d5ff" : "#ffb3d1");
+  });
+
+  /* stylised pixel icons (same look as the hearts) */
+  function pixShape(rows, pal){
+    let dark = "", fill = "";
+    rows.forEach((row, y) => [].forEach.call(row, (c, x) => {
+      if (c === ".") return;
+      dark += '<rect x="' + (x-.3) + '" y="' + (y-.3) + '" width="1.6" height="1.6"/>';
+      fill += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + pal[c] + '"/>';
+    }));
+    return '<svg viewBox="-0.5 -0.5 ' + (rows[0].length + 1) + ' ' + (rows.length + 1) + '" shape-rendering="crispEdges" aria-hidden="true"><g fill="#5a3a55">' + dark + '</g>' + fill + '</svg>';
+  }
+  const PIX = {
+    key: pixShape([".kkk........","kw.kk.......","kk.kkkkkkkkk","kkkkkkkkkkkk",".kkk...kk.kk",".......kk.kk"], {k:"#ffd76a", w:"#fff3bd"}),
+    bubble: pixShape([".bbbbbbbb.","bbbbbbbbbb","bwbbbbbbbb","bbbdbdbdbb","bbbbbbbbbb",".bbbbbbbb.","..bb......","..b......."], {b:"#a9d5ff", w:"#ffffff", d:"#f0679a"}),
+    note: pixShape(["pppppppp","pddddddp","pppppppp","pdddddpp","pppppppp","pddddddp","pppppppp","pdddpppp","pppppppp"], {p:"#fffdf7", d:"#d9b27c"})
+  };
+  document.querySelectorAll("[data-pix]").forEach(el => { el.innerHTML = PIX[el.dataset.pix] || ""; });
+  (function makeDeco(){
+    const sym = ["♡","✦","✿","★","❀","✧","♡"], cols = ["#ffffff","#7dbcff"];
+    const box = $("deco");
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement("span");
+      s.textContent = sym[i % sym.length];
+      s.style.left = (Math.random() * 96) + "%";
+      s.style.top = (Math.random() * 94) + "%";
+      s.style.fontSize = (14 + Math.random() * 20) + "px";
+      s.style.color = cols[i % 2];
+      s.style.animationDelay = (-Math.random() * 7) + "s";
+      s.style.animationDuration = (5 + Math.random() * 5) + "s";
+      box.appendChild(s);
+    }
+  })();
+
+  /* ---------------- screens ---------------- */
+  function show(id){
+    screens.forEach(s => $(s).classList.toggle("active", s === id));
+    if (id === "wait") startWaitMsgs(); else stopWaitMsgs();
+    try{ window.scrollTo(0, 0); }catch(e){}
+  }
+  document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => show(b.dataset.back));
+
+  function updateWaitMsg(){ $("waitMsg").textContent = t("wait" + (waitIdx % 3 + 1)); }
+  function startWaitMsgs(){
+    stopWaitMsgs(); waitIdx = 0; updateWaitMsg();
+    waitTimer = setInterval(() => {
+      $("waitMsg").style.opacity = 0;
+      setTimeout(() => { waitIdx++; updateWaitMsg(); $("waitMsg").style.opacity = 1; }, 280);
+    }, 2800);
+  }
+  function stopWaitMsgs(){ clearInterval(waitTimer); waitTimer = null; }
 
   /* ---------------- language ---------------- */
   function renderRules(){
-    const fill = (id, keys) => {
-      const ul = $(id); ul.innerHTML = "";
-      keys.forEach(k => { const li = document.createElement("li"); li.textContent = t(k); ul.appendChild(li); });
-    };
-    fill("doList", ["do1","do2","do3","do4"]);
-    fill("dontList", ["dont1","dont2","dont3","dont4","dont5","dont6"]);
     $("rulesOk").textContent = rulesMode === "agree" ? t("agree") : t("close");
   }
   function applyLang(){
@@ -355,6 +643,7 @@
     $("lang").value = lang;
     if (onlineCount !== null) $("online").textContent = t("online", {n: onlineCount});
     if (statusKey) $("status").textContent = t(statusKey);
+    if (waitTimer) updateWaitMsg();
     renderRules(); renderReasons();
   }
   $("lang").onchange = () => { lang = $("lang").value; lsSet("lang", lang); applyLang(); };
@@ -365,21 +654,37 @@
     const el = $("toast"); el.textContent = msg; el.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
-  function setInChat(v){
-    inChat = v; $("msg").disabled = !v; $("send").disabled = !v;
+  function setInChat(v){ inChat = v; $("msg").disabled = !v; $("send").disabled = !v; }
+  function updateVerifiedUI(){
+    const ok = !!safeGet("token");
+    $("vbadge").hidden = !ok;
+    $("goVerify").classList.toggle("done", ok);
   }
+
+  /* ---------------- landing navigation ---------------- */
+  $("goVerify").onclick = () => {
+    afterVerify = "landing"; $("vneed").hidden = true; $("verr").textContent = ""; show("verify");
+  };
+  $("goRules").onclick = () => show("rulespage");
+  $("goConnect").onclick = () => {
+    if (!safeGet("token")) {
+      afterVerify = "pick"; $("vneed").hidden = false; $("verr").textContent = ""; show("verify");
+    } else show("pick");
+  };
 
   /* ---------------- verification ---------------- */
   async function verify(){
     $("verr").textContent = "";
-    const code = $("code").value.trim();
-    if(!code){ $("verr").textContent = t("errEnter"); return; }
+    const answers = [$("e1").value.trim(), $("e2").value.trim()];
+    if(!answers[0] || !answers[1]){ $("verr").textContent = t("errEnter"); return; }
     $("vbtn").disabled = true;
     try{
-      const r = await fetch("/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
+      const r = await fetch("/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers})});
       const j = await r.json();
-      if(j.ok){ safeSet("token", j.token); startSocket(j.token); show("pick"); }
-      else {
+      if(j.ok){
+        safeSet("token", j.token); startSocket(j.token); updateVerifiedUI();
+        $("e1").value = ""; $("e2").value = ""; toast(t("verifiedToast")); show(afterVerify);
+      } else {
         const map = {wrong:"errWrong", rate:"errRate", banned:"errBanned"};
         $("verr").textContent = t(map[j.code] || "errWrong");
       }
@@ -387,11 +692,13 @@
     $("vbtn").disabled = false;
   }
   $("vbtn").onclick = verify;
-  $("code").addEventListener("keydown", e => { if(e.key==="Enter") verify(); });
+  ["e1","e2"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key==="Enter") verify(); }));
 
   /* ---------------- socket ---------------- */
   function backToVerify(errKey){
-    safeDel("token"); show("verify"); $("verr").textContent = t(errKey);
+    safeDel("token"); updateVerifiedUI();
+    afterVerify = "landing"; $("vneed").hidden = true;
+    show("verify"); $("verr").textContent = t(errKey);
   }
   function startSocket(token){
     if(socket) socket.disconnect();
@@ -402,6 +709,7 @@
     socket.on("banned", () => backToVerify("errBanned"));
     socket.on("online", n => { onlineCount = n; $("online").textContent = t("online", {n}); });
     socket.on("waiting", () => show("wait"));
+    socket.on("no_match", () => show("nomatch"));
     socket.on("matched", ({partnerSide}) => {
       hasPartner = true; setInChat(true); lastReceived = [];
       $("log").innerHTML = ""; $("typing").textContent = "";
@@ -420,7 +728,7 @@
     });
   }
 
-  /* ---------------- pick side + rules popup ---------------- */
+  /* ---------------- preference + rules popup ---------------- */
   document.querySelectorAll(".opt[data-side]").forEach(b => b.onclick = () => {
     document.querySelectorAll(".opt[data-side]").forEach(x => x.classList.remove("sel"));
     b.classList.add("sel"); side = b.dataset.side; $("connect").disabled = false;
@@ -444,6 +752,8 @@
     openRules("agree", () => { safeSet("rulesOk", "1"); doConnect(); });
   };
   $("cancel").onclick = () => { socket.emit("leave"); show("pick"); };
+  $("tryAgain").onclick = doConnect;
+  $("changePref").onclick = () => show("pick");
 
   /* ---------------- chat + auto-translate ---------------- */
   const scrollDown = () => { $("log").scrollTop = $("log").scrollHeight; };
@@ -560,7 +870,9 @@
   setInChat(false);
   applyLang();
   const saved = safeGet("token");
-  if(saved){ startSocket(saved); show("pick"); }
+  if(saved){ startSocket(saved); }
+  updateVerifiedUI();
+  show("landing");
 })();
 </script>
 </body>
