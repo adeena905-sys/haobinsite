@@ -18,19 +18,18 @@ const clientIp = (socket) =>
   String(socket.handshake.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
   socket.handshake.address;
 
-// ---------- Passcode config ----------
-// Input is normalised (lowercase, letters+digits only) before comparing.
-const norm = (s) =>
-  String(s).toLowerCase()
-    .replace(/(\d)(st|nd|rd|th)\b/g, "$1") // 25th -> 25
-    .replace(/\bof\b/g, "")
-    .replace(/[^a-z0-9]/g, "");
-// The passcode is both birthdays joined in DDMMYYDDMMYY format:
-// Hao 25/07/00 + Hanbin 13/06/01 -> 250700130601
-// Separators and spaces are ignored (25-07-00 13-06-01 also works).
-const PASSCODES = new Set(["250700130601"]);
-// Optional extras from the PASSCODES env var (comma-separated).
-(process.env.PASSCODES || "").split(",").map(norm).filter(Boolean).forEach((p) => PASSCODES.add(p));
+// ---------- Fan verification ----------
+// Question: "what are hao & hanbin's representative emojis?" There are two boxes.
+// Each box must be hamster or panda (the emoji or the word, any combination).
+const clean = (s) =>
+  String(s || "").normalize("NFKC").toLowerCase().replace(/[\uFE0E\uFE0F\u200D\s]/g, "");
+const ANSWERS = new Set(
+  [
+    "🐹", "hamster", "햄스터", "ハムスター", "はむすたー", "仓鼠", "倉鼠",
+    "🐼", "panda", "판다", "パンダ", "ぱんだ", "熊猫", "熊貓", "大熊猫",
+  ].map(clean)
+);
+const validAnswer = (x) => typeof x === "string" && x.length <= 40 && ANSWERS.has(clean(x));
 
 // ---------- Verification ----------
 const tokens = new Map(); // token -> { exp, ip }
@@ -63,13 +62,13 @@ app.post("/verify", (req, res) => {
   if (tooManyAttempts(ip)) {
     return res.status(429).json({ ok: false, code: "rate", error: "Too many tries. Wait a few minutes." });
   }
-  const code = norm((req.body && req.body.code) || "");
-  if (code && PASSCODES.has(code)) {
+  const answers = req.body && req.body.answers;
+  if (Array.isArray(answers) && answers.length === 2 && answers.every(validAnswer)) {
     const token = crypto.randomBytes(24).toString("hex");
     tokens.set(token, { exp: Date.now() + TOKEN_TTL, ip });
     return res.json({ ok: true, token });
   }
-  res.status(401).json({ ok: false, code: "wrong", error: "Wrong passcode." });
+  res.status(401).json({ ok: false, code: "wrong", error: "Wrong answer." });
 });
 
 // ---------- Blocks & reports ----------
@@ -114,7 +113,7 @@ app.get("/admin/reports", (req, res) => {
 // Uses Google Cloud Translation if GOOGLE_TRANSLATE_KEY is set,
 // otherwise the free MyMemory API (set MYMEMORY_EMAIL for a higher daily limit).
 const LANGS = { en: "en", ja: "ja", zh: "zh-CN", ko: "ko" };
-const TARGETS = new Set(["en", "ja", "zh"]);
+const TARGETS = new Set(["en", "ja", "zh", "ko"]);
 const trCache = new Map();
 const trLimits = new Map(); // token -> { count, resetAt }
 
@@ -219,9 +218,17 @@ const SIDES = new Set(["neulbinist", "binneulist", "any"]);
 let waiting = []; // [{ socket, side }]
 const partners = new Map(); // socket.id -> partner socket
 
-const compatible = (a, b) => a === "any" || b === "any" || a === b;
+// Users are ONLY matched with someone who picked the exact same preference
+// ("neulbinist" with "neulbinist", "binneulist" with "binneulist",
+// "any" (no preference) with "any"). Enforced here, not just in the page.
+const compatible = (a, b) => a === b;
+
+// How long to look for a same-preference person before giving up.
+const MATCH_TIMEOUT_MS = (Number(process.env.MATCH_TIMEOUT_SECONDS) || 25) * 1000;
 
 function removeFromQueue(socket) {
+  clearTimeout(socket.data.searchTimer);
+  socket.data.searchTimer = null;
   waiting = waiting.filter((w) => w.socket.id !== socket.id);
 }
 
@@ -241,15 +248,24 @@ function broadcastCount() {
 function enqueue(socket, side) {
   removeFromQueue(socket);
   const allowed = (w) => !isBlocked(w.socket.data.token, socket.data.token);
-  // Prefer an exact-side match first, then anything compatible.
-  let idx = side !== "any" ? waiting.findIndex((w) => w.side === side && allowed(w)) : -1;
-  if (idx === -1) idx = waiting.findIndex((w) => compatible(w.side, side) && allowed(w));
+  const idx = waiting.findIndex((w) => compatible(w.side, side) && allowed(w));
   if (idx === -1) {
+    // Nobody with the same preference is available: wait for a while, then
+    // tell the client there's no match. Never fall back to a different preference.
     waiting.push({ socket, side });
     socket.emit("waiting");
+    socket.data.searchTimer = setTimeout(() => {
+      socket.data.searchTimer = null;
+      if (waiting.some((w) => w.socket.id === socket.id)) {
+        waiting = waiting.filter((w) => w.socket.id !== socket.id);
+        socket.emit("no_match");
+      }
+    }, MATCH_TIMEOUT_MS);
     return;
   }
   const [other] = waiting.splice(idx, 1);
+  clearTimeout(other.socket.data.searchTimer);
+  other.socket.data.searchTimer = null;
   partners.set(socket.id, other.socket);
   partners.set(other.socket.id, socket);
   socket.data.partner = { token: other.socket.data.token, ip: other.socket.data.ip };
